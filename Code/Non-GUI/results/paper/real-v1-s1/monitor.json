@@ -1,0 +1,72 @@
+{
+ "run": "real-v1-s1",
+ "config_hash": "96b4d25fd781",
+ "tier": 2,
+ "games_done": 50008,
+ "budget": 50000,
+ "games_per_hour": 3343.4,
+ "projected_games_per_hour": 1500.0,
+ "eta_hours": 0.0,
+ "actor_learner_ratio": 1.031,
+ "gradient_steps": 13127,
+ "steps_per_second": 0.042,
+ "hours_to_next_gate": null,
+ "gates": 13,
+ "promotions": 3,
+ "last_gate_score": 0.5375,
+ "gate_score_slope_per_10k_games": -0.0061,
+ "gate_running": true,
+ "losses": {
+  "loss_belief": 0.5487,
+  "loss_multi": 1.6573,
+  "loss_oracle": 0.3657,
+  "loss_policy": 1.2679,
+  "loss_value": 0.376
+ },
+ "validation_losses": {
+  "loss_multi": 1.3499,
+  "loss_policy": 1.3868,
+  "loss_value": 0.7182
+ },
+ "policy_entropy": 1.27,
+ "interventions": [
+  {
+   "config_hash": "96b4d25fd7816db47fdf625d2e6bfa8cd90d80b87b91364b77dc88d85349306d",
+   "event": "mirror_augmentation_off",
+   "game_index": 0,
+   "reason": "decks vary by game",
+   "t": 1795233092.752336
+  },
+  {
+   "config_hash": "96b4d25fd7816db47fdf625d2e6bfa8cd90d80b87b91364b77dc88d85349306d",
+   "event": "gate_G4",
+   "game_index": 20861,
+   "step": 5000,
+   "t": 1795255002.3124037,
+   "verdict": "PASS"
+  },
+  {
+   "config_hash": "96b4d25fd7816db47fdf625d2e6bfa8cd90d80b87b91364b77dc88d85349306d",
+   "event": "run_finished",
+   "final": "97c8673e9b27474fad63c7234f3050d72ae2c9fec7e74000032fe063165af152",
+   "game_index": 50008,
+   "step": 13127,
+   "t": 1795287308.8450012
+  },
+  {
+   "config_hash": "96b4d25fd7816db47fdf625d2e6bfa8cd90d80b87b91364b77dc88d85349306d",
+   "event": "final_validation",
+   "game_index": 50008,
+   "games": 1038,
+   "positions": 99717,
+   "step": 13127,
+   "t": 1795287311.3976688,
+   "val_loss_multi": 1.40239,
+   "val_loss_policy": 1.2835,
+   "val_loss_value": 0.65174
+  }
+ ],
+ "flags": [
+  "value loss 0.376 in training vs 0.718 on held-out games -- memorizing (train each outcome once: selfplay.value_reuse 1, or sample_reuse 1)"
+ ]
+}

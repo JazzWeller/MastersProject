@@ -1,0 +1,339 @@
+{
+ "name": "anchors-real",
+ "anchor": "heuristic",
+ "anchors": 0,
+ "sims": 100,
+ "seeds": 100,
+ "deck_set": 0,
+ "deck_list": "phase3",
+ "deck_split": "test",
+ "first_seed": 3000000,
+ "ratings": [
+  {
+   "player": "v1:real-v1",
+   "elo": 393.2,
+   "se": 11.3
+  },
+  {
+   "player": "v1:m11-v1",
+   "elo": 377.4,
+   "se": 11.1
+  },
+  {
+   "player": "v1:tier2-v1-s3",
+   "elo": 304.5,
+   "se": 10.5
+  },
+  {
+   "player": "search:heuristic",
+   "elo": 180.6,
+   "se": 9.8
+  },
+  {
+   "player": "v1:tier0b-a0",
+   "elo": 30.2,
+   "se": 9.5
+  },
+  {
+   "player": "heuristic",
+   "elo": 0.0,
+   "se": 0.0
+  },
+  {
+   "player": "v1:dmc-long#mode=q",
+   "elo": -43.7,
+   "se": 9.6
+  },
+  {
+   "player": "v1:dmc-1#mode=q",
+   "elo": -78.7,
+   "se": 9.7
+  },
+  {
+   "player": "search:heuristic#regime=full_game",
+   "elo": -186.9,
+   "se": 10.5
+  },
+  {
+   "player": "random",
+   "elo": -1113.4,
+   "se": 74.5
+  }
+ ],
+ "matches": [
+  {
+   "a": "heuristic",
+   "b": "random",
+   "a_score": 1.0,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "search:heuristic",
+   "a_score": 0.285,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "search:heuristic#regime=full_game",
+   "a_score": 0.77,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:tier0b-a0",
+   "a_score": 0.4625,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:dmc-1#mode=q",
+   "a_score": 0.61,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:dmc-long#mode=q",
+   "a_score": 0.5525,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.1425,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m11-v1",
+   "a_score": 0.08,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1",
+   "a_score": 0.0775,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "search:heuristic",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "search:heuristic#regime=full_game",
+   "a_score": 0.0075,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "v1:tier0b-a0",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "v1:dmc-1#mode=q",
+   "a_score": 0.0025,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "v1:dmc-long#mode=q",
+   "a_score": 0.0037,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "v1:m11-v1",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "v1:real-v1",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "search:heuristic#regime=full_game",
+   "a_score": 0.8825,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:tier0b-a0",
+   "a_score": 0.695,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:dmc-1#mode=q",
+   "a_score": 0.8275,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:dmc-long#mode=q",
+   "a_score": 0.75,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.355,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:m11-v1",
+   "a_score": 0.2625,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:real-v1",
+   "a_score": 0.2475,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:tier0b-a0",
+   "a_score": 0.2275,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:dmc-1#mode=q",
+   "a_score": 0.355,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:dmc-long#mode=q",
+   "a_score": 0.3412,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.0475,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:m11-v1",
+   "a_score": 0.0275,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:real-v1",
+   "a_score": 0.0225,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0",
+   "b": "v1:dmc-1#mode=q",
+   "a_score": 0.655,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0",
+   "b": "v1:dmc-long#mode=q",
+   "a_score": 0.6,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.165,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0",
+   "b": "v1:m11-v1",
+   "a_score": 0.1175,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0",
+   "b": "v1:real-v1",
+   "a_score": 0.12,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-1#mode=q",
+   "b": "v1:dmc-long#mode=q",
+   "a_score": 0.4925,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-1#mode=q",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.0825,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-1#mode=q",
+   "b": "v1:m11-v1",
+   "a_score": 0.07,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-1#mode=q",
+   "b": "v1:real-v1",
+   "a_score": 0.0525,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-long#mode=q",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.12,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-long#mode=q",
+   "b": "v1:m11-v1",
+   "a_score": 0.0875,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-long#mode=q",
+   "b": "v1:real-v1",
+   "a_score": 0.0988,
+   "games": 400
+  },
+  {
+   "a": "v1:tier2-v1-s3",
+   "b": "v1:m11-v1",
+   "a_score": 0.3925,
+   "games": 400
+  },
+  {
+   "a": "v1:tier2-v1-s3",
+   "b": "v1:real-v1",
+   "a_score": 0.37,
+   "games": 400
+  },
+  {
+   "a": "v1:m11-v1",
+   "b": "v1:real-v1",
+   "a_score": 0.4662,
+   "games": 400
+  }
+ ],
+ "skipped": [
+  "v1:real-v1-s1",
+  "v1:real-v1-s2"
+ ]
+}

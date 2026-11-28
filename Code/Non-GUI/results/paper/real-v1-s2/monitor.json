@@ -1,0 +1,45 @@
+{
+ "run": "real-v1-s2",
+ "config_hash": "83e693335af5",
+ "tier": 2,
+ "games_done": 19010,
+ "budget": 50000,
+ "games_per_hour": 139.9,
+ "projected_games_per_hour": 1500.0,
+ "eta_hours": 221.5,
+ "actor_learner_ratio": 0.636,
+ "gradient_steps": 4924,
+ "steps_per_second": 0.017,
+ "hours_to_next_gate": 1.269,
+ "gates": 4,
+ "promotions": 0,
+ "last_gate_score": 0.4725,
+ "gate_score_slope_per_10k_games": -0.013,
+ "gate_running": false,
+ "losses": {
+  "loss_belief": 0.5558,
+  "loss_multi": 1.5786,
+  "loss_oracle": 1.3888,
+  "loss_policy": 1.2752,
+  "loss_value": 1.3993
+ },
+ "validation_losses": {
+  "loss_multi": 1.391,
+  "loss_policy": 1.4234,
+  "loss_value": 0.7055
+ },
+ "policy_entropy": 1.2728,
+ "interventions": [
+  {
+   "config_hash": "83e693335af5b9b00091968fb0db986a264f70fff5a1cb095ab810034c119a83",
+   "event": "mirror_augmentation_off",
+   "game_index": 0,
+   "reason": "decks vary by game",
+   "t": 1795235047.0617955
+  }
+ ],
+ "flags": [
+  "learner silent for 6792 min -- blocked or dead (actors may still be writing shards)",
+  "G5: games/hour 140 is under 60% of the projected 1500 -- re-plan the tier"
+ ]
+}

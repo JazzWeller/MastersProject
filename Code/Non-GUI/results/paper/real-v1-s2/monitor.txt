@@ -1,0 +1,9 @@
+== real-v1-s2  (tier 2, config 83e693335af5)
+   games 19,010/50,000   139.9 games/h (projected 1500)   ETA 221.5 h
+   actor:learner 0.636   steps 4,924 (0.017/s)   next gate in 1.269 h
+   gates 4, promotions 0, last score 0.4725, slope/10k games -0.013
+   losses {'loss_belief': 0.5558, 'loss_multi': 1.5786, 'loss_oracle': 1.3888, 'loss_policy': 1.2752, 'loss_value': 1.3993}   entropy 1.2728
+   held-out {'loss_multi': 1.391, 'loss_policy': 1.4234, 'loss_value': 0.7055}
+   !! learner silent for 6792 min -- blocked or dead (actors may still be writing shards)
+   !! G5: games/hour 140 is under 60% of the projected 1500 -- re-plan the tier
+   journal @0: mirror_augmentation_off {"reason": "decks vary by game"}

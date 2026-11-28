@@ -1,0 +1,226 @@
+{
+ "name": "curve-m9-wt-1",
+ "anchor": "heuristic",
+ "anchors": 2,
+ "sims": 100,
+ "seeds": 100,
+ "deck_set": 0,
+ "deck_list": "",
+ "deck_split": null,
+ "first_seed": 3000000,
+ "ratings": [
+  {
+   "player": "v1:m9-wt-1@g9",
+   "elo": 640.4,
+   "se": 20.7
+  },
+  {
+   "player": "v1:m9-wt-1@g10",
+   "elo": 624.6,
+   "se": 20.5
+  },
+  {
+   "player": "v1:m9-wt-1@final",
+   "elo": 616.5,
+   "se": 13.4
+  },
+  {
+   "player": "v1:m9-wt-1@g8",
+   "elo": 613.6,
+   "se": 20.4
+  },
+  {
+   "player": "v1:m9-wt-1@g7",
+   "elo": 576.3,
+   "se": 20.2
+  },
+  {
+   "player": "v1:m9-wt-1@g5",
+   "elo": 573.2,
+   "se": 20.2
+  },
+  {
+   "player": "v1:m9-wt-1@g4",
+   "elo": 559.3,
+   "se": 20.1
+  },
+  {
+   "player": "v1:m9-wt-1@g6",
+   "elo": 559.3,
+   "se": 20.1
+  },
+  {
+   "player": "v1:m9-wt-1@g3",
+   "elo": 517.2,
+   "se": 19.9
+  },
+  {
+   "player": "v1:m9-wt-1@g2",
+   "elo": 448.4,
+   "se": 19.7
+  },
+  {
+   "player": "v1:m9-wt-1@g1",
+   "elo": 360.6,
+   "se": 19.2
+  },
+  {
+   "player": "v1:m9-wt-1@p0",
+   "elo": 173.0,
+   "se": 17.2
+  },
+  {
+   "player": "heuristic",
+   "elo": 0.0,
+   "se": 0.0
+  }
+ ],
+ "matches": [
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@final",
+   "a_score": 0.0175,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@p0",
+   "a_score": 0.275,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g1",
+   "a_score": 0.1325,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g2",
+   "a_score": 0.065,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g3",
+   "a_score": 0.0575,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g4",
+   "a_score": 0.045,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g5",
+   "a_score": 0.045,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g6",
+   "a_score": 0.025,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g7",
+   "a_score": 0.03,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g8",
+   "a_score": 0.0225,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g9",
+   "a_score": 0.025,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1@g10",
+   "a_score": 0.015,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@p0",
+   "a_score": 0.9225,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g1",
+   "a_score": 0.7925,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g2",
+   "a_score": 0.73,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g3",
+   "a_score": 0.63,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g4",
+   "a_score": 0.575,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g5",
+   "a_score": 0.5525,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g6",
+   "a_score": 0.595,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g7",
+   "a_score": 0.5625,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g8",
+   "a_score": 0.51,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g9",
+   "a_score": 0.465,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1@final",
+   "b": "v1:m9-wt-1@g10",
+   "a_score": 0.5,
+   "games": 400
+  }
+ ],
+ "skipped": [
+  "v1:m9-wt-1@g11",
+  "v1:m9-wt-1@g12",
+  "v1:m9-wt-1@g13",
+  "v1:m9-wt-1@g14",
+  "v1:m9-wt-1@g15",
+  "v1:m9-wt-1@g16"
+ ]
+}

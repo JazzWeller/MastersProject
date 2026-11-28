@@ -1,0 +1,60 @@
+{
+ "run": "dmc-long",
+ "config_hash": "2d920a869bd4",
+ "tier": 4,
+ "games_done": 500024,
+ "budget": 500000,
+ "games_per_hour": 552915.8,
+ "projected_games_per_hour": 1500.0,
+ "eta_hours": 0.0,
+ "actor_learner_ratio": 2.401,
+ "gradient_steps": 2209,
+ "steps_per_second": 4.096,
+ "hours_to_next_gate": null,
+ "gates": 2,
+ "promotions": 2,
+ "last_gate_score": 0.75,
+ "gate_score_slope_per_10k_games": -0.0073,
+ "gate_running": false,
+ "losses": {
+  "loss_belief": 0.5448,
+  "loss_oracle": 0.4841,
+  "loss_q": 0.5103,
+  "loss_value": 0.5118
+ },
+ "validation_losses": {
+  "loss_value": 0.5679
+ },
+ "policy_entropy": null,
+ "interventions": [
+  {
+   "config_hash": "2d920a869bd477036f4a240faa35c9d7701b7fbcce062fad6d6d5fae06dedce9",
+   "event": "gate_G4",
+   "game_index": 377627,
+   "step": 1000,
+   "t": 1795234266.0487,
+   "verdict": "PASS"
+  },
+  {
+   "config_hash": "2d920a869bd477036f4a240faa35c9d7701b7fbcce062fad6d6d5fae06dedce9",
+   "event": "run_finished",
+   "final": "cbaa579359c6303245dfa88d010db887981b9ef2117d6bdb50e00256c2e90472",
+   "game_index": 500024,
+   "step": 2209,
+   "t": 1795235083.088215
+  },
+  {
+   "config_hash": "2d920a869bd477036f4a240faa35c9d7701b7fbcce062fad6d6d5fae06dedce9",
+   "event": "final_validation",
+   "game_index": 500024,
+   "games": 9818,
+   "positions": 43162,
+   "step": 2209,
+   "t": 1795235083.9910474,
+   "val_loss_value": 0.59485
+  }
+ ],
+ "flags": [
+  "actor:learner 2.40 >> 2 -- the learner can't keep up"
+ ]
+}

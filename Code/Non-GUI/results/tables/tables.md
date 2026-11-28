@@ -4,14 +4,14 @@ Elo, HeuristicBot = 0, 100 simulations. Compare within a column: each column is 
 
 | Agent | Trained by | Inputs | Fixed decks | Random decks | Real decks (test) | Real decks (train) |
 |---|---|---|---|---|---|---|
-| Imitation (compact) | Imitating HeuristicBot | Compact | 195 ± 12 | 1 ± 13 | 30 ± 10 | 29 ± 11 |
-| Imitation (full) | Imitating HeuristicBot | Full | 156 ± 12 | -34 ± 13 | -16 ± 11 | -28 ± 11 |
-| Specialist (compact) | Self-play, fixed decks | Compact | 665 ± 12 | 285 ± 13 | 317 ± 11 | 345 ± 11 |
-| Specialist (full) | Self-play, fixed decks | Full | 641 ± 12 | 254 ± 13 | 310 ± 11 | 347 ± 11 |
-| Generalist (compact) | Self-play, random decks | Compact | 580 ± 12 | 374 ± 13 | 386 ± 11 | 422 ± 11 |
-| Generalist (full) | Self-play, random decks | Full | 545 ± 12 | 340 ± 13 | 372 ± 11 | 411 ± 11 |
-| Real-deck agent | Self-play, real decks (train) | Compact | 596 ± 12 | 362 ± 13 | 404 ± 11 | 440 ± 11 |
-| Real-deck agent (full) | Self-play, real decks (train) | Full | 560 ± 12 | 329 ± 13 | 386 ± 11 | 419 ± 11 |
+| Imitation (compact) | Imitating HeuristicBot | Compact | 187 ± 10 | 1 ± 13 | 30 ± 10 | 29 ± 11 |
+| Imitation (full) | Imitating HeuristicBot | Full | 147 ± 10 | -34 ± 13 | -16 ± 11 | -28 ± 11 |
+| Specialist (compact) | Self-play, fixed decks | Compact | 658 ± 10 | 285 ± 13 | 317 ± 11 | 345 ± 11 |
+| Specialist (full) | Self-play, fixed decks | Full | 633 ± 10 | 254 ± 13 | 310 ± 11 | 347 ± 11 |
+| Generalist (compact) | Self-play, random decks | Compact | 570 ± 10 | 374 ± 13 | 386 ± 11 | 422 ± 11 |
+| Generalist (full) | Self-play, random decks | Full | 534 ± 10 | 340 ± 13 | 372 ± 11 | 411 ± 11 |
+| Real-deck agent | Self-play, real decks (train) | Compact | 586 ± 10 | 362 ± 13 | 404 ± 11 | 440 ± 11 |
+| Real-deck agent (full) | Self-play, real decks (train) | Full | 550 ± 10 | 329 ± 13 | 386 ± 11 | 419 ± 11 |
 
 ## Table 2. Search at play time
 
@@ -36,7 +36,7 @@ Elo difference the change makes, measured within one ladder (several pairs: thei
 | Within-turn search at play time | Full-game search | +48 ± 14 | +47 ± 8 |
 | Belief-oracle leaf | Student-network leaf | -14 ± 14 | +7 ± 5 |
 | Within-turn search during training | Full-game search during training | +8 ± 8 | -2 ± 5 |
-| Full inputs (v2) | Compact inputs (v1), the three lineages | -13 ± 5 | -32 ± 4 |
+| Full inputs (v2) | Compact inputs (v1), the three lineages | -13 ± 5 | -33 ± 4 |
 | 4× bigger network (256×8) | 128×4, same data | -17 ± 11 | -12 ± 14 |
 | + 20k self-play games | Real-deck agent | -15 ± 9 | -12 ± 9 |
 | + 20k games, no gating | Real-deck agent | -5 ± 9 | -11 ± 9 |
@@ -60,16 +60,16 @@ Elo, HeuristicBot = 0, 100 simulations where there is search, 400 games a match.
 
 | Agent | Plays by | Fixed decks | Real decks (test) |
 |---|---|---|---|
-| RandomBot | — |  |  |
-| Search, no network | Within-turn search, heuristic evaluator |  |  |
-| Search, no network | Full-game search, heuristic evaluator |  |  |
-| Imitation, no search | Policy head alone |  |  |
-| Imitation | Within-turn search |  |  |
-| Deep Monte Carlo, 50k games | Q head alone (no search) |  |  |
-| Deep Monte Carlo, 500k games | Q head alone (no search) |  |  |
-| Self-play, 50k games | Within-turn search |  |  |
-| Specialist (compact) | Within-turn search |  |  |
-| Real-deck agent | Within-turn search |  |  |
+| RandomBot | — | -1229 ± 123 | -1113 ± 75 |
+| Search, no network | Within-turn search, heuristic evaluator | 352 ± 11 | 181 ± 10 |
+| Search, no network | Full-game search, heuristic evaluator | -105 ± 10 | -187 ± 11 |
+| Imitation, no search | Policy head alone | -20 ± 10 |  |
+| Imitation | Within-turn search | 181 ± 10 | 30 ± 9 |
+| Deep Monte Carlo, 50k games | Q head alone (no search) | -2 ± 10 | -79 ± 10 |
+| Deep Monte Carlo, 500k games | Q head alone (no search) | 152 ± 10 | -44 ± 10 |
+| Self-play, 50k games | Within-turn search | 607 ± 14 |  |
+| Specialist (compact) | Within-turn search | 662 ± 15 | 304 ± 11 |
+| Real-deck agent | Within-turn search |  | 393 ± 11 |
 
 ## Table 6. Seed replicates
 
@@ -77,10 +77,10 @@ Elo, HeuristicBot = 0, 100 simulations. The same recipe run again with another s
 
 | Agent | Seed | Real decks (test) | Fixed decks |
 |---|---|---|---|
-| Real-deck agent | 0 |  | 596 ± 12 |
-| Real-deck agent | 1 |  |  |
+| Real-deck agent | 0 | 393 ± 11 | 586 ± 10 |
+| Real-deck agent | 1 |  | 582 ± 10 |
 | Real-deck agent | 2 |  |  |
-| Specialist, within-turn training | 1 | 293 ± 14 | 628 ± 12 |
-| Specialist, within-turn training | 2 | 294 ± 14 | 628 ± 12 |
-| Specialist, full-game training | 1 | 292 ± 14 | 621 ± 12 |
-| Specialist, full-game training | 2 | 280 ± 14 | 639 ± 12 |
+| Specialist, within-turn training | 1 | 293 ± 14 | 619 ± 10 |
+| Specialist, within-turn training | 2 | 294 ± 14 | 617 ± 10 |
+| Specialist, full-game training | 1 | 292 ± 14 | 610 ± 10 |
+| Specialist, full-game training | 2 | 280 ± 14 | 630 ± 10 |

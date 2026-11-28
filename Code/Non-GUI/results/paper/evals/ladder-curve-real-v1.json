@@ -1,0 +1,274 @@
+{
+ "name": "curve-real-v1",
+ "anchor": "heuristic",
+ "anchors": 2,
+ "sims": 100,
+ "seeds": 100,
+ "deck_set": 0,
+ "deck_list": "phase3",
+ "deck_split": "test",
+ "first_seed": 3000000,
+ "ratings": [
+  {
+   "player": "v1:real-v1@g10",
+   "elo": 440.1,
+   "se": 17.0
+  },
+  {
+   "player": "v1:real-v1@g12",
+   "elo": 435.3,
+   "se": 17.0
+  },
+  {
+   "player": "v1:real-v1@g11",
+   "elo": 434.6,
+   "se": 16.9
+  },
+  {
+   "player": "v1:real-v1@g13",
+   "elo": 434.0,
+   "se": 16.9
+  },
+  {
+   "player": "v1:real-v1@g8",
+   "elo": 432.6,
+   "se": 16.9
+  },
+  {
+   "player": "v1:real-v1@g9",
+   "elo": 431.3,
+   "se": 16.9
+  },
+  {
+   "player": "v1:real-v1@g7",
+   "elo": 425.9,
+   "se": 16.8
+  },
+  {
+   "player": "v1:real-v1@final",
+   "elo": 422.9,
+   "se": 9.2
+  },
+  {
+   "player": "v1:real-v1@g6",
+   "elo": 419.2,
+   "se": 16.8
+  },
+  {
+   "player": "v1:real-v1@p0",
+   "elo": 415.8,
+   "se": 16.7
+  },
+  {
+   "player": "v1:real-v1@g2",
+   "elo": 407.2,
+   "se": 16.7
+  },
+  {
+   "player": "v1:real-v1@g4",
+   "elo": 404.6,
+   "se": 16.6
+  },
+  {
+   "player": "v1:real-v1@g5",
+   "elo": 402.0,
+   "se": 16.6
+  },
+  {
+   "player": "v1:real-v1@g1",
+   "elo": 370.9,
+   "se": 16.3
+  },
+  {
+   "player": "v1:real-v1@g3",
+   "elo": 358.1,
+   "se": 16.2
+  },
+  {
+   "player": "heuristic",
+   "elo": 0.0,
+   "se": 0.0
+  }
+ ],
+ "matches": [
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@final",
+   "a_score": 0.0875,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@p0",
+   "a_score": 0.0775,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g1",
+   "a_score": 0.0975,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g2",
+   "a_score": 0.095,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g3",
+   "a_score": 0.13,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g4",
+   "a_score": 0.0875,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g5",
+   "a_score": 0.095,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g6",
+   "a_score": 0.0725,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g7",
+   "a_score": 0.0725,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g8",
+   "a_score": 0.07,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g9",
+   "a_score": 0.075,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g10",
+   "a_score": 0.08,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g11",
+   "a_score": 0.07,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g12",
+   "a_score": 0.07,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1@g13",
+   "a_score": 0.085,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@p0",
+   "a_score": 0.5162,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g1",
+   "a_score": 0.5825,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g2",
+   "a_score": 0.515,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g3",
+   "a_score": 0.575,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g4",
+   "a_score": 0.5275,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g5",
+   "a_score": 0.525,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g6",
+   "a_score": 0.515,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g7",
+   "a_score": 0.5025,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g8",
+   "a_score": 0.4925,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g9",
+   "a_score": 0.49,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g10",
+   "a_score": 0.4688,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g11",
+   "a_score": 0.4888,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g12",
+   "a_score": 0.4875,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1@final",
+   "b": "v1:real-v1@g13",
+   "a_score": 0.475,
+   "games": 400
+  }
+ ],
+ "skipped": [
+  "v1:real-v1@g14",
+  "v1:real-v1@g15",
+  "v1:real-v1@g16"
+ ]
+}
