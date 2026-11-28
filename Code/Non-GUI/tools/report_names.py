@@ -41,6 +41,7 @@ RUNS = {
     "real-v1-s2": "Real-deck agent, seed 2",
     "dmc-1": "Deep Monte Carlo (no search), 50k games",
     "dmc-long": "Deep Monte Carlo (no search), 500k games",
+    "dmc-matched": "Deep Monte Carlo (no search), real-v1's 13k updates",
 }
 
 # Play-time options (`#key=value` in a player spec), appended after a dot. Defaults (within-turn search, the student
@@ -51,6 +52,7 @@ OPTIONS = {
     ("regime", "full_game"): "full-game search",
     ("leaf", "belief_oracle"): "oracle leaf",
     ("mode", "policy"): "no search",
+    ("quiet", "1"): "quiet leaves",
 }
 DEFAULTS = {("regime", "within_turn"), ("leaf", "student"), ("sims", "100")}
 

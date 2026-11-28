@@ -98,7 +98,7 @@ def _resample(args, name: str) -> str:
     return "exact" if name == "a" and getattr(args, "a_exact", False) else "all"
 
 
-PLAYER_OPTIONS = ("regime", "leaf", "sims", "resample", "search", "mode")
+PLAYER_OPTIONS = ("regime", "leaf", "sims", "resample", "search", "mode", "quiet")
 
 
 def player_options(spec: str):
@@ -124,10 +124,15 @@ def _player(spec: str, args, name: str):
     if kind == "search":
         # The same search with no network at all: HeuristicBot's rollout policy and the heuristic leaf evaluator,
         # uniform priors (ml/arena._make_search with model None) -- what learning adds over search alone.
-        if run_id != "heuristic" or opts.get("search") == "none" or "leaf" in opts or "mode" in opts:
-            raise ValueError(f"{spec!r}: a search-only player is search:heuristic[#regime=,sims=,resample=]")
+        # `quiet=1` (full-game only): play a leaf's own turn out before the heuristic evaluates it -- full-game
+        # search with mid-turn heuristic leaves fails gate G2 (0.42 vs HeuristicBot), with quiet leaves it passes (0.89).
+        quiet = opts.get("quiet", "0")
+        if (run_id != "heuristic" or opts.get("search") == "none" or "leaf" in opts or "mode" in opts
+                or quiet not in ("0", "1") or (quiet == "1" and regime != "full_game")):
+            raise ValueError(f"{spec!r}: a search-only player is search:heuristic[#regime=,sims=,resample=,quiet=1 "
+                             "(full_game only)]")
         return Player(name=name, kind="search", model=None, regime=regime, simulations=sims,
-                      determinization="chance_exact", resample=resample)
+                      determinization="chance_exact", resample=resample, quiet_leaves=quiet == "1")
     if "mode" in opts and (kind != "v1" or opts["mode"] not in ("policy", "q")):
         raise ValueError(f"{spec!r}: mode=policy|q is for v1 networks (q: the DMC network's action values, no search)")
     if kind == "v2":

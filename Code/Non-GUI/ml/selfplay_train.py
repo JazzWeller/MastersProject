@@ -44,6 +44,10 @@ learner on another run's games in the order they arrived, at the pace its
 own credit allows, without actors or gates, and ends with the losses on
 every held-out position: learner settings compared on the same games.
 
+**Step budgets** (paper): `selfplay.max_steps` ends the run after that many
+gradient steps (the LR schedule spans them; the game budget becomes a
+ceiling), so a learner whose actors outrun it gets a fixed number of updates.
+
 **Variable budgets** (M7): the run is defined by a game budget, is
 resumable after a kill at any point (the learner saves weights, optimizer
 state and its step to `learner_state.kfc` every few minutes and at every
@@ -699,7 +703,10 @@ def main():
         compile_trunk(model, sp.get("compile", False), device)
     positions_per_game = 200.0  # ~140 non-forced decisions + half as many value-only records
     pps = positions_per_step(sp)
-    total_steps = max(1, int(budget * positions_per_game / pps))
+    # `selfplay.max_steps`: a budget of gradient steps instead (the run ends there, the actors with it; the game
+    # budget is then only a ceiling) -- a search-free DMC learner given the updates a self-play run had.
+    max_steps = int(sp["max_steps"]) if sp.get("max_steps") else None
+    total_steps = max_steps or max(1, int(budget * positions_per_game / pps))
     sched = cosine_schedule(opt, total_steps, float(sp["lr_min"]), step, float(sp["lr"]))
 
     if not os.path.exists(best_json):
@@ -930,7 +937,7 @@ def main():
                     if rec["outcome"][meta["would_resign"]] >= 0:
                         metrics.count("false_resignations")
             games_done = buffer.total_games + val.total_games
-            if credit >= 1 and buffer.trainable() >= int(sp["batch"]):
+            if credit >= 1 and buffer.trainable() >= int(sp["batch"]) and (max_steps is None or step < max_steps):
                 credit -= 1
                 model.train()
                 opt.zero_grad(set_to_none=True)
@@ -1048,6 +1055,10 @@ def main():
                 else:
                     run.journal("server_abandoned", game_index=games_done, exit_code=server.returncode)
                     raise SystemExit("the inference server keeps dying -- see server.log")
+            if max_steps is not None and step >= max_steps and gate_out is None:
+                if not any(e["event"] == "step_budget_reached" for e in run.journal_entries()):
+                    run.journal("step_budget_reached", game_index=games_done, step=step)
+                break
             starved = buffer.trainable() < int(sp["batch"])  # nothing more will ever arrive to fill a batch
             if (args.no_actors or alive == 0) and (credit < 1 or starved) and not more and gate_out is None:
                 break

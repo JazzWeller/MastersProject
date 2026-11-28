@@ -73,8 +73,10 @@ def compute_rows(runs: Dict[str, dict]) -> List[dict]:
             continue
         fin = [e for e in j if e["event"] == "run_finished"]
         games = fin[-1]["game_index"] if fin else max(e.get("game_index", 0) for e in j)
-        wall = ((fin[-1]["t"] if fin else j[-1]["t"]) - j[0]["t"]) / 3600
         m = learner_metrics(r)
+        # An unfinished run's journal can go quiet for a day between gates; its learner metrics say when it stopped.
+        end = fin[-1]["t"] if fin else max([j[-1]["t"]] + [x["t"] for x in m if "t" in x])
+        wall = (end - j[0]["t"]) / 3600
         up = sum(x.get("interval", 0) for x in m) / 3600
         gates = [e for e in j if e["event"] == "gate"]
         rows.append({"run": rid, "group": r["group"], "finished": bool(fin), "games": games,
@@ -214,12 +216,14 @@ KEYS = [("search", k) for k in ("regime", "simulations", "c_puct", "dirichlet_al
        [("selfplay", k) for k in ("games", "workers", "games_per_worker", "batch", "lr", "lr_min", "weight_decay",
                                    "grad_clip", "buffer_positions", "sample_reuse", "policy_reuse", "value_reuse",
                                    "playout_cap_full", "playout_cap_small", "playout_cap_full_fraction",
-                                   "gate_every_steps", "gate_games", "gate_sprt", "gate_fallback_z", "precision",
+                                   "max_steps", "gate_every_steps", "gate_games", "gate_sprt", "gate_fallback_z", "precision",
                                    "resign_consecutive", "loss_weights")] + \
        [("network", k) for k in ("d_model", "layers", "heads", "ff", "card_embed", "policy_head", "multi_select")] + \
        [("pool", k) for k in ("deck_source", "deck_list", "split", "decks", "format", "max_turns")] + \
        [("dmc", k) for k in ("epsilon_start", "epsilon_end", "epsilon_decay_games")] + [("seed", None)]
-HYPER_RUNS = ["m9-wt-1", "m9-fg-1", "m11-v1", "real-v1", "real-v1-s1", "dmc-1", "dmc-long"]
+HYPER_RUNS = ["m9-wt-1", "m9-fg-1", "m11-v1", "real-v1", "real-v1-s1", "dmc-1", "dmc-long", "dmc-matched"]
+# Settings a run's mode never reads (a DMC run doesn't search; a search run has no epsilon): shown as "—".
+_UNUSED = {"dmc": {"search", "playout_cap_full", "playout_cap_small", "playout_cap_full_fraction"}, "search": {"dmc"}}
 
 
 def hyper_table(runs: Dict[str, dict]) -> str:
@@ -232,8 +236,12 @@ def hyper_table(runs: Dict[str, dict]) -> str:
         for r in cols:
             c = runs[r]["config"]
             v = c.get(sec) if key is None else (c.get(sec) or {}).get(key)
+            unused = _UNUSED["dmc" if r.startswith("dmc") else "search"]
+            if sec in unused or key in unused:
+                vals.append("—")
+                continue
             vals.append("" if v is None else json.dumps(v) if isinstance(v, (list, dict)) else str(v))
-        if any(vals):
+        if any(v not in ("", "—") for v in vals):
             out.append(f"| {sec}{'.' + key if key else ''} | " + " | ".join(vals) + " |")
     return "\n".join(out) + "\n"
 
@@ -365,7 +373,7 @@ def main():
     with open(os.path.join(args.out, "hyperparameters.md"), "w", encoding="utf-8") as f:
         f.write("# Hyperparameters of the main runs\n\n" + hyper)
     made = figures(args.out, L, curve, gates, losses, args.results)
-    finished = [r for r in comp if r["finished"]]
+    finished = [r for r in comp if r["finished"] and r["games"]]
     total_wall = sum(r["wall_hours"] for r in finished)
     total_up = sum(r["learner_hours"] or 0 for r in finished)
     md = ["# Supporting numbers for the paper", "",
@@ -373,8 +381,12 @@ def main():
           "## Compute", "",
           f"{len(finished)} finished self-play runs: {total_wall:,.0f} wall-clock hours, {total_up:,.0f} learner hours "
           "(one GPU node each; the learner hours exclude time the run was paused).", "",
-          md_table(comp, ["run", "group", "games", "wall_hours", "learner_hours", "games_per_learner_hour", "gates",
-                          "promotions", "gate_hours", "host"]), "",
+          md_table([r for r in comp if r["finished"] and r["games"]],
+                   ["run", "group", "games", "steps", "wall_hours", "learner_hours", "games_per_learner_hour", "gates",
+                    "promotions", "gate_hours", "host"]), "",
+          "Not finished (or imitation only): " + (", ".join(
+              f"{r['run']} ({r['games']:,} games, {r['wall_hours']} h)" for r in comp
+              if not (r["finished"] and r["games"])) or "none") + ".", "",
           "## Seed spread", "",
           "Elo (HeuristicBot = 0) of the same recipe under different seeds. `sd` is the between-seed standard "
           "deviation; `fit_se` the largest single rating's standard error in that ladder, for comparison.", "",

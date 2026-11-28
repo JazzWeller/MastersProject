@@ -2,20 +2,20 @@
 
 | setting | m9-wt-1 | m9-fg-1 | m11-v1 | real-v1 | real-v1-s1 | dmc-1 | dmc-long |
 |---|---|---|---|---|---|---|---|
-| search.regime | within_turn | full_game | within_turn | within_turn | within_turn | within_turn | within_turn |
-| search.simulations | 100 | 100 | 100 | 100 | 100 | 100 | 100 |
-| search.c_puct | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 |
-| search.dirichlet_alpha | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 |
-| search.dirichlet_eps | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |
-| search.determinization | chance_exact | chance_exact | chance_exact | chance_exact | chance_exact | chance_exact | chance_exact |
-| search.resample | all | all | all | all | all | all | all |
-| search.leaf | student | student | student | student | student | student | student |
-| search.rollout | heuristic | heuristic | heuristic | heuristic | heuristic | heuristic | heuristic |
-| search.temperature_high | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
-| search.temperature_low | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
-| search.temperature_moves | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| search.leaves_in_flight | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
-| search.virtual_loss | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| search.regime | within_turn | full_game | within_turn | within_turn | within_turn | — | — |
+| search.simulations | 100 | 100 | 100 | 100 | 100 | — | — |
+| search.c_puct | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | — | — |
+| search.dirichlet_alpha | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | — | — |
+| search.dirichlet_eps | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | — | — |
+| search.determinization | chance_exact | chance_exact | chance_exact | chance_exact | chance_exact | — | — |
+| search.resample | all | all | all | all | all | — | — |
+| search.leaf | student | student | student | student | student | — | — |
+| search.rollout | heuristic | heuristic | heuristic | heuristic | heuristic | — | — |
+| search.temperature_high | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | — | — |
+| search.temperature_low | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | — | — |
+| search.temperature_moves | 15 | 15 | 15 | 15 | 15 | — | — |
+| search.leaves_in_flight | 8 | 8 | 8 | 8 | 8 | — | — |
+| search.virtual_loss | 1 | 1 | 1 | 1 | 1 | — | — |
 | selfplay.games | 50000 | 50000 | 50000 | 50000 | 50000 | 50000 | 500000 |
 | selfplay.workers | 28 | 28 | 28 | 28 | 28 | 28 | 28 |
 | selfplay.games_per_worker | 16 | 16 | 16 | 16 | 16 | 16 | 16 |
@@ -28,9 +28,9 @@
 | selfplay.sample_reuse | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | selfplay.policy_reuse | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | selfplay.value_reuse | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| selfplay.playout_cap_full | 100 | 100 | 100 | 100 | 100 | 100 | 100 |
-| selfplay.playout_cap_small | 25 | 25 | 25 | 25 | 25 | 25 | 25 |
-| selfplay.playout_cap_full_fraction | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |
+| selfplay.playout_cap_full | 100 | 100 | 100 | 100 | 100 | — | — |
+| selfplay.playout_cap_small | 25 | 25 | 25 | 25 | 25 | — | — |
+| selfplay.playout_cap_full_fraction | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | — | — |
 | selfplay.gate_every_steps | 1000 | 1000 | 1000 | 1000 | 1000 | 1000 | 1000 |
 | selfplay.gate_games | 400 | 400 | 400 | 400 | 400 | 400 | 400 |
 | selfplay.gate_sprt | [0, 15] | [0, 15] | [0, 15] | [0, 15] | [0, 15] | [0, 15] | [0, 15] |
@@ -51,7 +51,7 @@
 | pool.decks | ["fignor", "igor"] | ["fignor", "igor"] | ["fignor", "igor"] | ["fignor", "igor"] | ["fignor", "igor"] | ["fignor", "igor"] | ["fignor", "igor"] |
 | pool.format | archon | archon | archon | archon | archon | archon | archon |
 | pool.max_turns | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
-| dmc.epsilon_start | 0.3 | 0.3 | 0.3 | 0.3 | 0.3 | 0.3 | 0.3 |
-| dmc.epsilon_end | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 |
-| dmc.epsilon_decay_games | 20000 | 20000 | 20000 | 20000 | 20000 | 20000 | 20000 |
+| dmc.epsilon_start | — | — | — | — | — | 0.3 | 0.3 |
+| dmc.epsilon_end | — | — | — | — | — | 0.01 | 0.01 |
+| dmc.epsilon_decay_games | — | — | — | — | — | 20000 | 20000 |
 | seed | 1 | 1 | 0 | 0 | 1 | 1 | 1 |

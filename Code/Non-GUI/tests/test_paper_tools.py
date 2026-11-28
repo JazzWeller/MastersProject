@@ -41,7 +41,10 @@ class PaperToolsTest(unittest.TestCase):
         args = SimpleNamespace(regime="within_turn", sims=100, a_exact=False)
         p = _player("search:heuristic#regime=full_game,sims=20", args, "a")
         self.assertEqual((p.kind, p.model, p.regime, p.simulations), ("search", None, "full_game", 20))
-        for bad in ("search:other", "search:heuristic#leaf=student", "search:heuristic#mode=q", "v2:x#mode=q"):
+        q = _player("search:heuristic#regime=full_game,quiet=1", args, "a")
+        self.assertTrue(q.quiet_leaves)
+        self.assertFalse(p.quiet_leaves)
+        for bad in ("search:heuristic#quiet=1", "search:other", "search:heuristic#leaf=student", "search:heuristic#mode=q", "v2:x#mode=q"):
             with self.assertRaises(ValueError):
                 _player(bad, args, "a")
 
@@ -50,6 +53,15 @@ class PaperToolsTest(unittest.TestCase):
 
         self.assertTrue(_available("search:heuristic#regime=full_game"))
         self.assertTrue(_available("random"))
+
+    def test_unfinished_wall_hours(self):
+        from tools import paper_stats
+
+        run = {"group": "g", "journal": [{"event": "run_created", "t": 0.0, "game_index": 0},
+                                         {"event": "gate", "t": 3600.0, "game_index": 10, "number": 1}]}
+        with mock.patch.object(paper_stats, "learner_metrics", return_value=[{"t": 7200.0, "interval": 7200}]):
+            row = paper_stats.compute_rows({"r": run})[0]
+        self.assertEqual((row["wall_hours"], row["learner_hours"], row["finished"]), (2.0, 2.0, False))
 
     def test_names(self):
         from tools.report_names import name
@@ -68,6 +80,11 @@ class PaperToolsTest(unittest.TestCase):
         step = run.METHODS["dmc-1"]["steps"][0]
         self.assertIn("--mode", step)
         self.assertEqual(json.loads(step[step.index("--override") + 1])["selfplay"]["games"], 50_000)
+        matched = run.METHODS["dmc-matched"]["steps"][0]
+        self.assertEqual(json.loads(matched[matched.index("--override") + 1])["selfplay"]["max_steps"], 13_127)
+        self.assertIn("v1:dmc-matched#mode=q", run.ANCHORS_REAL)
+        self.assertIn("v1:tier0b-a0#search=none", run.ANCHORS_REAL)
+        self.assertIn("dmc-matched", run.METHODS["export-paper"]["steps"][0])
         curve = run.METHODS["eval-curves"]["steps"][0]
         self.assertEqual(curve[curve.index("--anchors") + 1], "2")
 

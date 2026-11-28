@@ -220,11 +220,13 @@ def table4(sas: Optional[dict]):
 
 T5_PLAYERS = [("random", "RandomBot", "—"),
               ("search:heuristic", "Search, no network", "Within-turn search, heuristic evaluator"),
-              ("search:heuristic#regime=full_game", "Search, no network", "Full-game search, heuristic evaluator"),
+              ("search:heuristic#regime=full_game", "Search, no network", "Full-game search, heuristic evaluator (mid-turn leaves)"),
+              ("search:heuristic#regime=full_game,quiet=1", "Search, no network", "Full-game search, heuristic evaluator (quiet leaves)"),
               ("v1:tier0b-a0#search=none", "Imitation, no search", "Policy head alone"),
               ("v1:tier0b-a0", "Imitation", "Within-turn search"),
               ("v1:dmc-1#mode=q", "Deep Monte Carlo, 50k games", "Q head alone (no search)"),
               ("v1:dmc-long#mode=q", "Deep Monte Carlo, 500k games", "Q head alone (no search)"),
+              ("v1:dmc-matched#mode=q", "Deep Monte Carlo, 13k updates", "Q head alone (no search)"),
               ("v1:m9-wt-1", "Self-play, 50k games", "Within-turn search"),
               ("v1:tier2-v1-s3", "Specialist (compact)", "Within-turn search"),
               ("v1:real-v1", "Real-deck agent", "Within-turn search")]
@@ -235,7 +237,9 @@ def table5(L: Ladders):
     return ("Table 5. Baselines",
             "Elo, HeuristicBot = 0, 100 simulations where there is search, 400 games a match. RandomBot, the search "
             "with no network, and Deep Monte Carlo (search-free, trained on Fignor and Igor from the same imitation "
-            "network as the self-play agents) put the learned agents in context.",
+            "network as the self-play agents) put the learned agents in context. The 50k- and 500k-game DMC runs "
+            "stopped at their game budgets after 1.3k and 2.2k gradient steps; the 13k-update run had as many as "
+            "the Real-deck agent.",
             ["Agent", "Plays by", DECK_SETS["fixed"], DECK_SETS["real-test"]], rows)
 
 

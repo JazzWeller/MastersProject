@@ -56,7 +56,7 @@ Real test decks, 100 deck pairs per band; the agent is the Real-deck agent at 10
 
 ## Table 5. Baselines
 
-Elo, HeuristicBot = 0, 100 simulations where there is search, 400 games a match. RandomBot, the search with no network, and Deep Monte Carlo (search-free, trained on Fignor and Igor from the same imitation network as the self-play agents) put the learned agents in context.
+Elo, HeuristicBot = 0, 100 simulations where there is search, 400 games a match. RandomBot, the search with no network, and Deep Monte Carlo (search-free, trained on Fignor and Igor from the same imitation network as the self-play agents) put the learned agents in context. The 50k- and 500k-game DMC runs stopped at their game budgets after 1.3k and 2.2k gradient steps; the 13k-update run had as many as the Real-deck agent.
 
 | Agent | Plays by | Fixed decks | Real decks (test) |
 |---|---|---|---|
@@ -67,6 +67,7 @@ Elo, HeuristicBot = 0, 100 simulations where there is search, 400 games a match.
 | Imitation | Within-turn search | 181 ± 10 | 30 ± 9 |
 | Deep Monte Carlo, 50k games | Q head alone (no search) | -2 ± 10 | -79 ± 10 |
 | Deep Monte Carlo, 500k games | Q head alone (no search) | 152 ± 10 | -44 ± 10 |
+| Deep Monte Carlo, 13k updates | Q head alone (no search) |  |  |
 | Self-play, 50k games | Within-turn search | 607 ± 14 |  |
 | Specialist (compact) | Within-turn search | 662 ± 15 | 304 ± 11 |
 | Real-deck agent | Within-turn search |  | 393 ± 11 |

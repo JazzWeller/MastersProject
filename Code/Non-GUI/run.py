@@ -263,7 +263,8 @@ METHODS["eval-m11"] = dict(
 BASELINE_LADDER = ["heuristic", "v1:tier0b-a0", "v2:tier0b2-a7", "v1:tier2-v1-s3", "v2:tier2-v2-s3",
                    "v1:m9-wt-1", "v1:m9-wt-2", "v1:m9-fg-1", "v1:m9-fg-2", "v1:m11-v1", "v2:m11-v2",
                    "v1:real-v1", "v2:real-v2",
-                   "v1:real-v1-s1", "v1:real-v1-s2", "v1:dmc-1#mode=q", "v1:dmc-long#mode=q"]  # the paper's runs, 2026-11-20
+                   "v1:real-v1-s1", "v1:real-v1-s2", "v1:dmc-1#mode=q", "v1:dmc-long#mode=q",  # the paper's runs, 2026-11-20
+                   "v1:dmc-matched#mode=q"]
 _BASELINE_STEP = [PY, "-m", "tools.ladder", "--name", "baseline", "--players", *BASELINE_LADDER, "--sims", "100", "--seeds", "100",
                   "--workers", "{w}", "--skip-missing"]
 METHODS["eval-baseline"] = dict(
@@ -504,6 +505,22 @@ for _run, _games in DMC_RUNS.items():
                 "--override", json.dumps({"seed": 1, "selfplay": {"workers": 28, "games": _games, **_LEARNER}}),
                 "--port", "{port}"],
                [PY, "-m", "tools.monitor", _run]])
+# dmc-1 and dmc-long ended on their game budgets after 1.3k and 2.2k gradient steps (0.1 and 0.9 learner hours): their
+# actors outran the learner 2.4:1 and most games were never trained on, so they are not a fair baseline. dmc-matched
+# gets the updates real-v1 had (13,127 steps of 1,024 positions; `selfplay.max_steps`, the LR schedule spans them) and
+# plays as many games as that takes -- the game budget is only a ceiling.
+DMC_MATCHED_STEPS = 13_127
+METHODS["dmc-matched"] = dict(
+    desc=f"M8 search-free Deep Monte-Carlo on Fignor and Igor from tier0b-a0, {DMC_MATCHED_STEPS:,} gradient steps (real-v1's "
+         "count; run dmc-matched); resumable",
+    cpus=32, mem_gb=128, gpu=True, hours=72,
+    steps=[[PY, "-m", "ml.selfplay_train", "--run", "dmc-matched", "--config", "tier4_dmc.json", "--mode", "dmc",
+            "--init-run", "tier0b-a0",
+            "--override", json.dumps({"seed": 1, "selfplay": {"workers": 28, "games": 20_000_000,
+                                                              "max_steps": DMC_MATCHED_STEPS, **_LEARNER}}),
+            "--port", "{port}"],
+           [PY, "-m", "tools.monitor", "dmc-matched"]])
+DMC_ALL = [*DMC_RUNS, "dmc-matched"]
 # Seed replicates of the headline agent: real-v1's recipe exactly (from m11-v1's best, the real decks' train split,
 # 50k games), seeds 1 and 2 (real-v1 is seed 0). Their spread is the run-to-run noise behind every training comparison.
 REAL_SEEDS = (1, 2)
@@ -520,15 +537,15 @@ for _seed in REAL_SEEDS:
 # The baselines ladders: RandomBot, the search with no network (both regimes), the imitation network alone and with
 # search, the DMC agents, and the self-play agents, on Fignor and Igor and on the held-out real decks. Players whose runs
 # aren't finished are skipped: run it now for the search-only and RandomBot rows, again after dmc-* and real-v1-s*.
-_DMC_PLAYERS = [f"v1:{r}#mode=q" for r in DMC_RUNS]
-_SEARCH_ONLY = ["search:heuristic", "search:heuristic#regime=full_game"]
+_DMC_PLAYERS = [f"v1:{r}#mode=q" for r in DMC_ALL]
+_SEARCH_ONLY = ["search:heuristic", "search:heuristic#regime=full_game", "search:heuristic#regime=full_game,quiet=1"]
 ANCHORS_FI = ["heuristic", "random", *_SEARCH_ONLY, "v1:tier0b-a0#search=none", "v1:tier0b-a0", *_DMC_PLAYERS,
-              "v1:m9-wt-1", "v1:tier2-v1-s3"]
-ANCHORS_REAL = ["heuristic", "random", *_SEARCH_ONLY, "v1:tier0b-a0", *_DMC_PLAYERS, "v1:tier2-v1-s3", "v1:m11-v1",
+              "v1:m9-wt-1", "v1:tier2-v1-s3", _R1]
+ANCHORS_REAL = ["heuristic", "random", *_SEARCH_ONLY, "v1:tier0b-a0#search=none", "v1:tier0b-a0", *_DMC_PLAYERS, "v1:m9-wt-1", "v1:tier2-v1-s3", "v1:m11-v1",
                 _R1, *[f"v1:real-v1-s{k}" for k in REAL_SEEDS]]
 METHODS["eval-paper"] = dict(
     desc="baselines: RandomBot, search with no network, DMC, seed replicates vs the agents, fixed then real test decks "
-         "(ladder-anchors-fi, -anchors-real); rerun after dmc-* and real-v1-s* finish",
+         "(ladder-anchors-fi, -anchors-real); rerun after dmc-* and real-v1-s* finish (only new pairs are played)",
     cpus=32, mem_gb=64, gpu=True, hours=72, max_w=16,
     steps=[[PY, "-m", "tools.ladder", "--name", "anchors-fi", "--players", *ANCHORS_FI, "--sims", "100", "--seeds", "100",
             "--workers", "{w}", "--skip-missing"],
@@ -552,7 +569,7 @@ METHODS["export-paper"] = dict(
     desc="login node: the DMC and seed runs into results/paper, every ladder into results/tables, then the report tables "
          "and tools.paper_stats (then commit and push)",
     local=True,
-    steps=[[PY, "-m", "tools.export_results", *DMC_RUNS, *[f"real-v1-s{k}" for k in REAL_SEEDS],
+    steps=[[PY, "-m", "tools.export_results", *DMC_ALL, *[f"real-v1-s{k}" for k in REAL_SEEDS],
             "--out", os.path.join("results", "paper")],
            [PY, "-m", "tools.export_results", "--match", "ladder-", "--out", os.path.join("results", "tables")],
            [PY, "-m", "tools.report_tables", "--results", "results", "--out", os.path.join("results", "tables")],
