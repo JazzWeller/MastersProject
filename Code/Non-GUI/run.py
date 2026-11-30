@@ -508,15 +508,18 @@ for _run, _games in DMC_RUNS.items():
 # dmc-1 and dmc-long ended on their game budgets after 1.3k and 2.2k gradient steps (0.1 and 0.9 learner hours): their
 # actors outran the learner 2.4:1 and most games were never trained on, so they are not a fair baseline. dmc-matched
 # gets the updates real-v1 had (13,127 steps of 1,024 positions; `selfplay.max_steps`, the LR schedule spans them) and
-# plays as many games as that takes -- the game budget is only a ceiling.
+# plays as many games as that takes -- the game budget is only a ceiling. 2 actor workers, not 28: at 28 the actors
+# ran 35:1 ahead of the learner and wrote ~0.43 MB of shards a game (303 GB by step 2,058, 2026-11-28; the home
+# quota filled and every job on it died); 2 keep them near the learner's pace and leave it the node's CPUs.
 DMC_MATCHED_STEPS = 13_127
+DMC_MATCHED_WORKERS = 2
 METHODS["dmc-matched"] = dict(
     desc=f"M8 search-free Deep Monte-Carlo on Fignor and Igor from tier0b-a0, {DMC_MATCHED_STEPS:,} gradient steps (real-v1's "
          "count; run dmc-matched); resumable",
     cpus=32, mem_gb=128, gpu=True, hours=72,
     steps=[[PY, "-m", "ml.selfplay_train", "--run", "dmc-matched", "--config", "tier4_dmc.json", "--mode", "dmc",
             "--init-run", "tier0b-a0",
-            "--override", json.dumps({"seed": 1, "selfplay": {"workers": 28, "games": 20_000_000,
+            "--override", json.dumps({"seed": 1, "selfplay": {"workers": DMC_MATCHED_WORKERS, "games": 20_000_000,
                                                               "max_steps": DMC_MATCHED_STEPS, **_LEARNER}}),
             "--port", "{port}"],
            [PY, "-m", "tools.monitor", "dmc-matched"]])
