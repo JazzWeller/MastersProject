@@ -177,4 +177,4 @@ From the curve ladders (`run.py eval-curves`); each checkpoint against Heuristic
 
 ## Figures
 
-(matplotlib not installed)
+`fig_search.pdf`, `fig_training.pdf`, `fig_losses.pdf`
