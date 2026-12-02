@@ -1,0 +1,65 @@
+{
+ "run": "dmc-matched",
+ "config_hash": "4b41eac08683",
+ "tier": 4,
+ "games_done": 119661,
+ "budget": 20000000,
+ "games_per_hour": 78512.3,
+ "projected_games_per_hour": 1500.0,
+ "eta_hours": 253.21,
+ "actor_learner_ratio": 1.021,
+ "gradient_steps": 13127,
+ "steps_per_second": 2.376,
+ "hours_to_next_gate": null,
+ "gates": 13,
+ "promotions": 6,
+ "last_gate_score": 0.515,
+ "gate_score_slope_per_10k_games": 0.0152,
+ "gate_running": false,
+ "losses": {
+  "loss_belief": 0.5552,
+  "loss_oracle": 0.5991,
+  "loss_q": 0.6137,
+  "loss_value": 0.6171
+ },
+ "validation_losses": {
+  "loss_value": 0.7022
+ },
+ "policy_entropy": null,
+ "interventions": [
+  {
+   "config_hash": "4b41eac08683f5830d955923862e8bd24b95aed120a2bb1556c47594b2fc93a1",
+   "event": "gate_G4",
+   "game_index": 7169,
+   "step": 1000,
+   "t": 1796090545.3050697,
+   "verdict": "PASS"
+  },
+  {
+   "config_hash": "4b41eac08683f5830d955923862e8bd24b95aed120a2bb1556c47594b2fc93a1",
+   "event": "step_budget_reached",
+   "game_index": 119661,
+   "step": 13127,
+   "t": 1796095614.919631
+  },
+  {
+   "config_hash": "4b41eac08683f5830d955923862e8bd24b95aed120a2bb1556c47594b2fc93a1",
+   "event": "run_finished",
+   "final": "5ac21f66626195aa3da93bec130cdb35ca416fb9565dc2ae5356b2d0eeb06075",
+   "game_index": 119661,
+   "step": 13127,
+   "t": 1796095615.039565
+  },
+  {
+   "config_hash": "4b41eac08683f5830d955923862e8bd24b95aed120a2bb1556c47594b2fc93a1",
+   "event": "final_validation",
+   "game_index": 119661,
+   "games": 2325,
+   "positions": 41156,
+   "step": 13127,
+   "t": 1796095616.1102061,
+   "val_loss_value": 0.61988
+  }
+ ],
+ "flags": []
+}

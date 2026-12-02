@@ -2,44 +2,78 @@
  "run": "real-v1-s2",
  "config_hash": "83e693335af5",
  "tier": 2,
- "games_done": 19010,
+ "games_done": 50008,
  "budget": 50000,
- "games_per_hour": 139.9,
+ "games_per_hour": 204.2,
  "projected_games_per_hour": 1500.0,
- "eta_hours": 221.5,
- "actor_learner_ratio": 0.636,
- "gradient_steps": 4924,
- "steps_per_second": 0.017,
- "hours_to_next_gate": 1.269,
- "gates": 4,
- "promotions": 0,
- "last_gate_score": 0.4725,
- "gate_score_slope_per_10k_games": -0.013,
+ "eta_hours": 0.0,
+ "actor_learner_ratio": 0.991,
+ "gradient_steps": 13226,
+ "steps_per_second": 0.086,
+ "hours_to_next_gate": null,
+ "gates": 13,
+ "promotions": 1,
+ "last_gate_score": 0.3924,
+ "gate_score_slope_per_10k_games": -0.0055,
  "gate_running": false,
  "losses": {
-  "loss_belief": 0.5558,
-  "loss_multi": 1.5786,
-  "loss_oracle": 1.3888,
-  "loss_policy": 1.2752,
-  "loss_value": 1.3993
+  "loss_belief": 0.5546,
+  "loss_multi": 1.4898,
+  "loss_oracle": 0.3524,
+  "loss_policy": 1.3026,
+  "loss_value": 0.3574
  },
  "validation_losses": {
-  "loss_multi": 1.391,
-  "loss_policy": 1.4234,
-  "loss_value": 0.7055
+  "loss_multi": 1.8147,
+  "loss_policy": 1.3146,
+  "loss_value": 0.9579
  },
- "policy_entropy": 1.2728,
+ "policy_entropy": 1.3064,
  "interventions": [
+  {
+   "config_hash": "83e693335af5b9b00091968fb0db986a264f70fff5a1cb095ab810034c119a83",
+   "event": "run_reopened",
+   "game_index": 0,
+   "t": 1796089860.7910984
+  },
+  {
+   "config_hash": "83e693335af5b9b00091968fb0db986a264f70fff5a1cb095ab810034c119a83",
+   "event": "learner_resumed",
+   "game_index": 24599,
+   "step": 6406,
+   "t": 1796089861.4144607
+  },
   {
    "config_hash": "83e693335af5b9b00091968fb0db986a264f70fff5a1cb095ab810034c119a83",
    "event": "mirror_augmentation_off",
    "game_index": 0,
    "reason": "decks vary by game",
-   "t": 1795235047.0617955
+   "t": 1796090062.7395918
+  },
+  {
+   "config_hash": "83e693335af5b9b00091968fb0db986a264f70fff5a1cb095ab810034c119a83",
+   "event": "run_finished",
+   "final": "c4cb1da05ff14cd7720f45a92a969c1ed3420463b91d30057069e129d0388734",
+   "game_index": 50008,
+   "step": 13226,
+   "t": 1796116100.7191846
+  },
+  {
+   "config_hash": "83e693335af5b9b00091968fb0db986a264f70fff5a1cb095ab810034c119a83",
+   "event": "final_validation",
+   "game_index": 50008,
+   "games": 961,
+   "positions": 99931,
+   "step": 13226,
+   "t": 1796116104.095948,
+   "val_loss_multi": 1.42315,
+   "val_loss_policy": 1.29738,
+   "val_loss_value": 0.99425
   }
  ],
  "flags": [
-  "learner silent for 6792 min -- blocked or dead (actors may still be writing shards)",
-  "G5: games/hour 140 is under 60% of the projected 1500 -- re-plan the tier"
+  "G5: games/hour 204 is under 60% of the projected 1500 -- re-plan the tier",
+  "G6: no promotion in the last 3 gates -- bank the promoted checkpoint and stop; spend the time on the matrix",
+  "value loss 0.357 in training vs 0.958 on held-out games -- memorizing (train each outcome once: selfplay.value_reuse 1, or sample_reuse 1)"
  ]
 }

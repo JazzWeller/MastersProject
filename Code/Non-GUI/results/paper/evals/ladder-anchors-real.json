@@ -11,28 +11,48 @@
  "ratings": [
   {
    "player": "v1:real-v1",
-   "elo": 393.2,
-   "se": 11.3
+   "elo": 398.9,
+   "se": 8.3
+  },
+  {
+   "player": "v1:real-v1-s1",
+   "elo": 395.7,
+   "se": 8.3
   },
   {
    "player": "v1:m11-v1",
-   "elo": 377.4,
-   "se": 11.1
+   "elo": 381.2,
+   "se": 8.2
+  },
+  {
+   "player": "v1:real-v1-s2",
+   "elo": 379.8,
+   "se": 8.2
   },
   {
    "player": "v1:tier2-v1-s3",
-   "elo": 304.5,
-   "se": 10.5
+   "elo": 320.8,
+   "se": 7.9
+  },
+  {
+   "player": "v1:m9-wt-1",
+   "elo": 295.1,
+   "se": 7.8
   },
   {
    "player": "search:heuristic",
-   "elo": 180.6,
-   "se": 9.8
+   "elo": 196.7,
+   "se": 7.6
+  },
+  {
+   "player": "search:heuristic#regime=full_game,quiet=1",
+   "elo": 167.5,
+   "se": 7.5
   },
   {
    "player": "v1:tier0b-a0",
-   "elo": 30.2,
-   "se": 9.5
+   "elo": 38.9,
+   "se": 7.5
   },
   {
    "player": "heuristic",
@@ -40,24 +60,34 @@
    "se": 0.0
   },
   {
+   "player": "v1:dmc-matched#mode=q",
+   "elo": -16.4,
+   "se": 7.6
+  },
+  {
    "player": "v1:dmc-long#mode=q",
-   "elo": -43.7,
-   "se": 9.6
+   "elo": -29.5,
+   "se": 7.6
+  },
+  {
+   "player": "v1:tier0b-a0#search=none",
+   "elo": -69.3,
+   "se": 7.7
   },
   {
    "player": "v1:dmc-1#mode=q",
-   "elo": -78.7,
-   "se": 9.7
+   "elo": -73.8,
+   "se": 7.8
   },
   {
    "player": "search:heuristic#regime=full_game",
-   "elo": -186.9,
-   "se": 10.5
+   "elo": -179.7,
+   "se": 8.4
   },
   {
    "player": "random",
-   "elo": -1113.4,
-   "se": 74.5
+   "elo": -1166.9,
+   "se": 74.3
   }
  ],
  "matches": [
@@ -81,6 +111,18 @@
   },
   {
    "a": "heuristic",
+   "b": "search:heuristic#regime=full_game,quiet=1",
+   "a_score": 0.25,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:tier0b-a0#search=none",
+   "a_score": 0.5763,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
    "b": "v1:tier0b-a0",
    "a_score": 0.4625,
    "games": 400
@@ -95,6 +137,18 @@
    "a": "heuristic",
    "b": "v1:dmc-long#mode=q",
    "a_score": 0.5525,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:dmc-matched#mode=q",
+   "a_score": 0.5025,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.1525,
    "games": 400
   },
   {
@@ -116,6 +170,18 @@
    "games": 400
   },
   {
+   "a": "heuristic",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.075,
+   "games": 400
+  },
+  {
+   "a": "heuristic",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.11,
+   "games": 400
+  },
+  {
    "a": "random",
    "b": "search:heuristic",
    "a_score": 0.0,
@@ -125,6 +191,18 @@
    "a": "random",
    "b": "search:heuristic#regime=full_game",
    "a_score": 0.0075,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "search:heuristic#regime=full_game,quiet=1",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "v1:tier0b-a0#search=none",
+   "a_score": 0.0,
    "games": 400
   },
   {
@@ -147,6 +225,18 @@
   },
   {
    "a": "random",
+   "b": "v1:dmc-matched#mode=q",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
+   "a": "random",
    "b": "v1:tier2-v1-s3",
    "a_score": 0.0,
    "games": 400
@@ -164,9 +254,33 @@
    "games": 400
   },
   {
+   "a": "random",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
+   "a": "random",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.0,
+   "games": 400
+  },
+  {
    "a": "search:heuristic",
    "b": "search:heuristic#regime=full_game",
    "a_score": 0.8825,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "search:heuristic#regime=full_game,quiet=1",
+   "a_score": 0.5475,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:tier0b-a0#search=none",
+   "a_score": 0.795,
    "games": 400
   },
   {
@@ -189,6 +303,18 @@
   },
   {
    "a": "search:heuristic",
+   "b": "v1:dmc-matched#mode=q",
+   "a_score": 0.775,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.3725,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
    "b": "v1:tier2-v1-s3",
    "a_score": 0.355,
    "games": 400
@@ -203,6 +329,30 @@
    "a": "search:heuristic",
    "b": "v1:real-v1",
    "a_score": 0.2475,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.2725,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.3025,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "search:heuristic#regime=full_game,quiet=1",
+   "a_score": 0.1175,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:tier0b-a0#search=none",
+   "a_score": 0.3425,
    "games": 400
   },
   {
@@ -225,6 +375,18 @@
   },
   {
    "a": "search:heuristic#regime=full_game",
+   "b": "v1:dmc-matched#mode=q",
+   "a_score": 0.32,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.06,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
    "b": "v1:tier2-v1-s3",
    "a_score": 0.0475,
    "games": 400
@@ -242,6 +404,144 @@
    "games": 400
   },
   {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.015,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.0225,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:tier0b-a0#search=none",
+   "a_score": 0.8,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:tier0b-a0",
+   "a_score": 0.6837,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:dmc-1#mode=q",
+   "a_score": 0.795,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:dmc-long#mode=q",
+   "a_score": 0.7375,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:dmc-matched#mode=q",
+   "a_score": 0.75,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.3488,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.29,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:m11-v1",
+   "a_score": 0.2425,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:real-v1",
+   "a_score": 0.1837,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.21,
+   "games": 400
+  },
+  {
+   "a": "search:heuristic#regime=full_game,quiet=1",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.2,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:tier0b-a0",
+   "a_score": 0.37,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:dmc-1#mode=q",
+   "a_score": 0.51,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:dmc-long#mode=q",
+   "a_score": 0.435,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:dmc-matched#mode=q",
+   "a_score": 0.4325,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.0925,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.075,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:m11-v1",
+   "a_score": 0.0625,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:real-v1",
+   "a_score": 0.0675,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.0462,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0#search=none",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.0525,
+   "games": 400
+  },
+  {
    "a": "v1:tier0b-a0",
    "b": "v1:dmc-1#mode=q",
    "a_score": 0.655,
@@ -251,6 +551,18 @@
    "a": "v1:tier0b-a0",
    "b": "v1:dmc-long#mode=q",
    "a_score": 0.6,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0",
+   "b": "v1:dmc-matched#mode=q",
+   "a_score": 0.5975,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.2025,
    "games": 400
   },
   {
@@ -272,9 +584,33 @@
    "games": 400
   },
   {
+   "a": "v1:tier0b-a0",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.1212,
+   "games": 400
+  },
+  {
+   "a": "v1:tier0b-a0",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.11,
+   "games": 400
+  },
+  {
    "a": "v1:dmc-1#mode=q",
    "b": "v1:dmc-long#mode=q",
    "a_score": 0.4925,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-1#mode=q",
+   "b": "v1:dmc-matched#mode=q",
+   "a_score": 0.4175,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-1#mode=q",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.1025,
    "games": 400
   },
   {
@@ -296,6 +632,30 @@
    "games": 400
   },
   {
+   "a": "v1:dmc-1#mode=q",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.055,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-1#mode=q",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.05,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-long#mode=q",
+   "b": "v1:dmc-matched#mode=q",
+   "a_score": 0.48,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-long#mode=q",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.15,
+   "games": 400
+  },
+  {
    "a": "v1:dmc-long#mode=q",
    "b": "v1:tier2-v1-s3",
    "a_score": 0.12,
@@ -314,6 +674,84 @@
    "games": 400
   },
   {
+   "a": "v1:dmc-long#mode=q",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.0975,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-long#mode=q",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.0813,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-matched#mode=q",
+   "b": "v1:m9-wt-1",
+   "a_score": 0.1512,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-matched#mode=q",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.1275,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-matched#mode=q",
+   "b": "v1:m11-v1",
+   "a_score": 0.1025,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-matched#mode=q",
+   "b": "v1:real-v1",
+   "a_score": 0.085,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-matched#mode=q",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.1013,
+   "games": 400
+  },
+  {
+   "a": "v1:dmc-matched#mode=q",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.1062,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1",
+   "b": "v1:tier2-v1-s3",
+   "a_score": 0.455,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1",
+   "b": "v1:m11-v1",
+   "a_score": 0.3925,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1",
+   "b": "v1:real-v1",
+   "a_score": 0.37,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.3775,
+   "games": 400
+  },
+  {
+   "a": "v1:m9-wt-1",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.3925,
+   "games": 400
+  },
+  {
    "a": "v1:tier2-v1-s3",
    "b": "v1:m11-v1",
    "a_score": 0.3925,
@@ -326,14 +764,53 @@
    "games": 400
   },
   {
+   "a": "v1:tier2-v1-s3",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.3875,
+   "games": 400
+  },
+  {
+   "a": "v1:tier2-v1-s3",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.4525,
+   "games": 400
+  },
+  {
    "a": "v1:m11-v1",
    "b": "v1:real-v1",
    "a_score": 0.4662,
    "games": 400
+  },
+  {
+   "a": "v1:m11-v1",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.4875,
+   "games": 400
+  },
+  {
+   "a": "v1:m11-v1",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.4875,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1",
+   "b": "v1:real-v1-s1",
+   "a_score": 0.4875,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.515,
+   "games": 400
+  },
+  {
+   "a": "v1:real-v1-s1",
+   "b": "v1:real-v1-s2",
+   "a_score": 0.5325,
+   "games": 400
   }
  ],
- "skipped": [
-  "v1:real-v1-s1",
-  "v1:real-v1-s2"
- ]
+ "skipped": []
 }

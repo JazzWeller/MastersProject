@@ -1,0 +1,10 @@
+== dmc-matched  (tier 4, config 4b41eac08683)
+   games 119,661/20,000,000   78512.3 games/h (projected 1500)   ETA 253.21 h
+   actor:learner 1.021   steps 13,127 (2.376/s)   next gate in None h
+   gates 13, promotions 6, last score 0.515, slope/10k games 0.0152
+   losses {'loss_belief': 0.5552, 'loss_oracle': 0.5991, 'loss_q': 0.6137, 'loss_value': 0.6171}   entropy None
+   held-out {'loss_value': 0.7022}
+   journal @7169: gate_G4 {"step": 1000, "verdict": "PASS"}
+   journal @119661: step_budget_reached {"step": 13127}
+   journal @119661: run_finished {"final": "5ac21f66626195aa3da93bec130cdb35ca416fb9565dc2ae5356b2d0eeb06075", "step": 13127}
+   journal @119661: final_validation {"games": 2325, "positions": 41156, "step": 13127, "val_loss_value": 0.61988}

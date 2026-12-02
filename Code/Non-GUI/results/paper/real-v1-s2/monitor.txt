@@ -1,9 +1,14 @@
 == real-v1-s2  (tier 2, config 83e693335af5)
-   games 19,010/50,000   139.9 games/h (projected 1500)   ETA 221.5 h
-   actor:learner 0.636   steps 4,924 (0.017/s)   next gate in 1.269 h
-   gates 4, promotions 0, last score 0.4725, slope/10k games -0.013
-   losses {'loss_belief': 0.5558, 'loss_multi': 1.5786, 'loss_oracle': 1.3888, 'loss_policy': 1.2752, 'loss_value': 1.3993}   entropy 1.2728
-   held-out {'loss_multi': 1.391, 'loss_policy': 1.4234, 'loss_value': 0.7055}
-   !! learner silent for 6792 min -- blocked or dead (actors may still be writing shards)
-   !! G5: games/hour 140 is under 60% of the projected 1500 -- re-plan the tier
+   games 50,008/50,000   204.2 games/h (projected 1500)   ETA 0.0 h
+   actor:learner 0.991   steps 13,226 (0.086/s)   next gate in None h
+   gates 13, promotions 1, last score 0.3924, slope/10k games -0.0055
+   losses {'loss_belief': 0.5546, 'loss_multi': 1.4898, 'loss_oracle': 0.3524, 'loss_policy': 1.3026, 'loss_value': 0.3574}   entropy 1.3064
+   held-out {'loss_multi': 1.8147, 'loss_policy': 1.3146, 'loss_value': 0.9579}
+   !! G5: games/hour 204 is under 60% of the projected 1500 -- re-plan the tier
+   !! G6: no promotion in the last 3 gates -- bank the promoted checkpoint and stop; spend the time on the matrix
+   !! value loss 0.357 in training vs 0.958 on held-out games -- memorizing (train each outcome once: selfplay.value_reuse 1, or sample_reuse 1)
+   journal @0: run_reopened {}
+   journal @24599: learner_resumed {"step": 6406}
    journal @0: mirror_augmentation_off {"reason": "decks vary by game"}
+   journal @50008: run_finished {"final": "c4cb1da05ff14cd7720f45a92a969c1ed3420463b91d30057069e129d0388734", "step": 13226}
+   journal @50008: final_validation {"games": 961, "positions": 99931, "step": 13226, "val_loss_multi": 1.42315, "val_loss_policy": 1.29738, "val_loss_value": 0.99425}
