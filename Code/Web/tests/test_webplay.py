@@ -1,0 +1,239 @@
+"""python -m unittest discover -s tests   (from Code/Web)"""
+
+import json
+import os
+import random
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from webplay import boardview, paths  # noqa: E402,F401
+from webplay.load import LoadMonitor  # noqa: E402
+from webplay.rating import GRID, Rating, win_chance  # noqa: E402
+from webplay.roster import BY_KEY, ROSTER, load_ratings  # noqa: E402
+from webplay.store import AccountError, Store  # noqa: E402
+
+from bots.heuristic_bot import HeuristicBot  # noqa: E402
+from bots.random_bot import RandomBot  # noqa: E402
+from keyforge.cards.decks import random_deck  # noqa: E402
+from keyforge.config import GameConfig  # noqa: E402
+from keyforge.game import Game  # noqa: E402
+
+
+def new_game(seed):
+    r = random.Random(seed)
+    return Game(GameConfig(decks=(random_deck(r), random_deck(r)), seed=seed, max_turns=200))
+
+
+def walk(x):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            yield k, v
+            yield from walk(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield None, v
+            yield from walk(v)
+
+
+class Hidden(unittest.TestCase):
+    def test_no_hidden_card_ids_or_names(self):
+        """Over whole games: nothing sent to player 1 carries the id of a card player 1 may not see."""
+        for seed in range(12):
+            g, bots = new_game(seed), {1: HeuristicBot(seed=seed), 2: RandomBot(seed=seed)}
+            sent = 0
+            while not g.is_over:
+                opp, me = g.players[2], g.players[1]
+                hidden = {c.instance_id for c in opp.deck.cards() + opp.archive.cards() + me.deck.cards()}
+                if 1 not in opp.hand_revealed_to:
+                    hidden |= {c.instance_id for c in opp.hand.cards()}
+                d = boardview.decision(g, 1)
+                asked = {o["iid"] for o in d["options"] if "iid" in o} if d else set()
+                msg = {"board": boardview.board(g, 1)}
+                ids = {v for k, v in walk(msg) if k == "iid"} | {int(i) for i in msg["board"]["upgrades"]}
+                self.assertFalse(ids & hidden)
+                # A decision may name a hidden card only if the rules are asking this player to look at it.
+                if d and d["kind"] == "CHOOSE_ACTION":
+                    self.assertFalse(asked & hidden)
+                json.dumps([msg, d])
+                g.submit(bots[g.pending_decision.player].decide(g.view_for(g.pending_decision.player), g.pending_decision))
+                sent += 1
+            self.assertGreater(sent, 50)
+
+    def test_log_hides_opponent_draws_and_archives(self):
+        for seed in range(12):
+            g, bot = new_game(seed), HeuristicBot(seed=seed)
+            while not g.is_over:
+                g.submit(bot.decide(g.view_for(g.pending_decision.player), g.pending_decision))
+            lines = boardview.log_lines(g, 1, 0)
+            visible = [e for e in g.log.events if 1 in e.visible_to]
+            self.assertLessEqual(len(lines), len(visible))
+            self.assertNotIn("iids", json.dumps(lines))
+
+    def test_bad_picks_are_refused(self):
+        g = new_game(1)
+        g.submit(False) if g.pending_decision.kind.name == "MULLIGAN" else None
+        n = len(g.pending_decision.options)
+        for bad in (None, "0", [], [-1], [n], [0, 0], [True], [0.0], {"0": 1}, list(range(n + 1))):
+            with self.assertRaises(ValueError):
+                boardview.decode(g, bad)
+        boardview.decode(g, [0])
+
+    def test_art_only_serves_known_cards(self):
+        cat = boardview.catalogue()
+        self.assertEqual(len(cat), 370)
+        for c in cat.values():
+            self.assertTrue(os.path.exists(os.path.join(paths.PROJECT_DIR, boardview.art_path(c["art"]))))
+        for bad in ("..", "../server", "c999", ""):
+            self.assertIsNone(boardview.art_path(bad))
+
+
+class Ratings(unittest.TestCase):
+    BOTS = {"a": -800.0, "b": -300.0, "c": 0.0, "d": 250.0, "e": 400.0}
+
+    def test_wins_raise_and_losses_lower(self):
+        r = Rating("intermediate")
+        start, sd = r.elo, r.sd
+        r.update(0, 1.0)
+        self.assertGreater(r.elo, start)
+        self.assertLess(r.sd, sd)
+        s = Rating("intermediate")
+        s.update(0, 0.0)
+        self.assertLess(s.elo, start)
+
+    def test_picks_the_most_informative_bot(self):
+        self.assertEqual(Rating("intermediate").best_opponent(self.BOTS), "c")
+        r = Rating("advanced")
+        for _ in range(10):
+            r.update(self.BOTS["e"], 1.0)
+        self.assertEqual(r.best_opponent(self.BOTS), "e")
+        r = Rating("beginner")
+        for _ in range(10):
+            r.update(self.BOTS["b"], 0.0)
+        self.assertEqual(r.best_opponent(self.BOTS), "a")
+
+    def test_finds_true_strength(self):
+        rng = random.Random(4)
+        for true in (-500, 0, 350):
+            errs = []
+            for _ in range(20):
+                r = Rating("intermediate")
+                for _ in range(30):
+                    k = r.best_opponent(self.BOTS)
+                    r.update(self.BOTS[k], float(rng.random() < win_chance(true, self.BOTS[k])))
+                errs.append(r.elo - true)
+            self.assertLess(abs(sum(errs) / len(errs)), 90, true)
+
+    def test_long_streaks_stay_finite(self):
+        for score in (0.0, 1.0):
+            r = Rating("advanced")
+            for _ in range(300):
+                r.update(400, score)
+            self.assertTrue(GRID[0] <= r.elo <= GRID[-1])
+            self.assertAlmostEqual(float(r.p.sum()), 1.0)
+
+    def test_roster_is_rated(self):
+        self.assertEqual(set(load_ratings()), {b.key for b in ROSTER})
+
+
+class Accounts(unittest.TestCase):
+    def setUp(self):
+        self.s = Store(os.path.join(tempfile.mkdtemp(), "t.sqlite3"))
+
+    def test_name_is_kept_and_protected(self):
+        p, token, code = self.s.register("  Ann   Lee ", "beginner")
+        self.assertEqual(p["name"], "Ann Lee")
+        self.assertEqual(self.s.by_token(token)["id"], p["id"])
+        with self.assertRaises(AccountError):
+            self.s.register("ann lee", "advanced")
+        with self.assertRaises(AccountError):
+            self.s.sign_in("Ann Lee", "WRONG")
+        again, token2 = self.s.sign_in("ANN LEE", code.lower())
+        self.assertEqual(again["id"], p["id"])
+        self.assertIsNone(self.s.by_token(token))
+        self.assertIsNone(self.s.by_token(None))
+        self.assertIsNotNone(self.s.by_token(token2))
+
+    def test_bad_names(self):
+        for bad in ("", "ab", "x" * 21, "<b>hi</b>", "a\nb;--", "'; DROP", None, {"a": 1}):
+            with self.assertRaises(AccountError):
+                self.s.register(bad, "beginner")
+
+    def test_only_rated_games_count(self):
+        p, _, _ = self.s.register("Bob", "beginner")
+        self.s.add_game(p["id"], "heuristic", 0.0, 1.0, True, "3 keys", 20, 0)
+        self.s.add_game(p["id"], "random", -900.0, 0.0, False, "3 keys", 20, 0)
+        self.s.add_game(p["id"], "heuristic", 0.0, None, False, "left", 2, 0)
+        self.assertEqual(self.s.rated_results(p["id"]), [(0.0, 1.0)])
+        self.assertEqual(len(self.s.recent_games(p["id"])), 3)
+
+
+class Load(unittest.TestCase):
+    def setUp(self):
+        self.now = 1000.0
+        self.m = LoadMonitor(60.0, None, clock=lambda: self.now)
+        self.m._ram = 0.2
+        self.spec = BY_KEY["search100"]
+
+    def settle(self, cpu, gpu=5, ram=40):
+        for _ in range(61):
+            self.now += 1
+            self.m.record(cpu, gpu, ram)
+
+    def admit_all(self):
+        n = 0
+        while self.m.room_for(self.spec) > 0:
+            self.m.game_started(f"g{self.now}-{n}", self.spec)
+            n += 1
+            self.assertLess(n, 1000)
+        return n
+
+    def test_idle_pc_fills_to_the_target_and_no_further(self):
+        self.settle(1)
+        n = self.admit_all()
+        self.assertTrue(16 <= n <= 19, n)  # (60 - 1) / 3.1
+        self.assertLessEqual(self.m.projected()["cpu"], 60.0)
+        # The load it predicted arrives: still no room.
+        self.settle(1 + 3.1 * n)
+        self.assertEqual(self.m.room_for(self.spec), 0)
+
+    def test_other_programs_use_up_room(self):
+        self.settle(45)
+        self.assertTrue(3 <= self.admit_all() <= 5)
+
+    def test_any_resource_can_be_the_limit(self):
+        self.settle(1, gpu=70)
+        self.assertEqual(self.admit_all(), 0)
+        self.settle(1, gpu=5, ram=84.9)
+        self.assertEqual(self.admit_all(), 0)
+
+    def test_limit_rises_as_games_prove_cheaper(self):
+        self.settle(1)
+        before = self.m.room_for(self.spec)
+        self.m.cost(self.spec).add(3600, 0.5, 0.1, 0.2)
+        self.assertGreater(self.m.room_for(self.spec), 2 * before)
+
+    def test_an_ended_game_frees_its_place(self):
+        self.settle(1)
+        self.admit_all()
+        self.m.game_ended(next(iter(self.m.games)))
+        self.assertEqual(self.m.room_for(self.spec), 1)
+
+    def test_turnover_is_not_counted_twice(self):
+        """Every game on a full PC ends. Once the load has really dropped (10 s), the places are free again, even
+        though the one-minute average still holds the old games."""
+        self.settle(1)
+        n = self.admit_all()
+        self.settle(1 + 3.1 * n)
+        for gid in list(self.m.games):
+            self.m.game_ended(gid)
+        for _ in range(11):
+            self.now += 1
+            self.m.record(1, 5, 40)
+        self.assertGreater(self.m.load()["cpu"], 40)
+        self.assertIn(self.admit_all(), (n - 1, n, n + 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,110 @@
+"""One game, in its own process, talking to the website over a pipe.
+
+In:  ("start", {...}) once, then ("pick", decision id, [option numbers]), ("quit",)
+Out: ("ready",), ("update", {...}), ("bad", text), ("report", {cpu, evals, rss}), ("over", {...}), ("crash", text)
+
+Every update is the player's own view only (webplay/boardview.py). A spare process is started ahead of time, so
+imports are done before anyone waits on them.
+"""
+
+from __future__ import annotations
+
+import random
+import threading
+import time
+import traceback
+
+PLAYER, BOT = 1, 2
+MAX_TURNS = 200  # as in the calibration
+
+
+def run(conn) -> None:
+    try:
+        _run(conn)
+    except (EOFError, BrokenPipeError, ConnectionResetError):
+        pass  # the website is gone
+    except Exception:  # noqa: BLE001 -- reported to the website, which voids the game
+        try:
+            conn.send(("crash", traceback.format_exc()))
+        except OSError:
+            pass
+
+
+def _run(conn) -> None:
+    import psutil
+
+    from . import boardview, paths  # noqa: F401
+    from .roster import BY_KEY, Bot, CountingClient
+    import agent.agents.search_agent  # noqa: F401 -- warm the imports
+    import agent.agents.net_agent  # noqa: F401
+    from keyforge.cards.decks import random_deck
+    from keyforge.config import GameConfig
+    from keyforge.game import Game
+
+    lock = threading.Lock()
+
+    def send(*msg):
+        with lock:
+            conn.send(msg)
+
+    send("ready")
+    msg = conn.recv()
+    if msg[0] != "start":
+        return
+    job = msg[1]
+    spec = BY_KEY[job["bot"]]
+    client = CountingClient(job["port"], job["authkey"]) if spec.uses_network else None
+    rng = random.Random(job["seed"])
+    game = Game(GameConfig(decks=(random_deck(rng, "Your deck"), random_deck(rng, "Bot's deck")),
+                           seed=rng.randrange(1, 2**31), max_turns=MAX_TURNS))
+    bot = Bot(spec, rng.randrange(2**31), client)
+    proc = psutil.Process()
+
+    def report_loop():
+        while True:
+            time.sleep(5)
+            t = proc.cpu_times()
+            try:
+                send("report", {"cpu": t.user + t.system, "evals": client.evaluations if client else 0, "rss": proc.memory_info().rss})
+            except OSError:
+                return
+
+    threading.Thread(target=report_loop, daemon=True).start()
+
+    seen = 0
+
+    def update():
+        nonlocal seen
+        lines = boardview.log_lines(game, PLAYER, seen)
+        seen = len(game.log.events)
+        d = game.pending_decision
+        send("update", {"board": boardview.board(game, PLAYER), "decision": boardview.decision(game, PLAYER), "log": lines,
+                        "bot_thinking": not game.is_over and d is not None and d.player == BOT,
+                        "turn": game.turn_number})
+
+    send("decks", boardview.decks(game, PLAYER))
+    update()
+    while not game.is_over:
+        d = game.pending_decision
+        if d.player == BOT:
+            game.submit(bot.choose(game, BOT))
+            update()
+            continue
+        msg = conn.recv()
+        if msg[0] == "quit":
+            return
+        _, did, picks = msg
+        if did != len(game.choice_record):
+            continue  # a late or repeated click: that decision is already answered
+        try:
+            choice = boardview.decode(game, picks)
+            game.submit(choice)
+        except ValueError as e:
+            send("bad", str(e))
+            continue
+        update()
+    from gui.history import encode_record
+
+    winner = game.result.get("winner")
+    send("over", {"score": 0.5 if winner is None else float(winner == PLAYER), "reason": game.result.get("reason", ""),
+                  "turns": game.turn_number, "record": encode_record(game.config, game.choice_record)})

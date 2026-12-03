@@ -1,0 +1,57 @@
+# KeyForge website
+
+People play KeyForge against bots in their browser, hosted on this PC. Each game, both sides get a random legal deck.
+
+## Start it
+
+```powershell
+powershell -ExecutionPolicy Bypass -File start.ps1           # only this PC: http://localhost:8080
+powershell -ExecutionPolicy Bypass -File start.ps1 -Lan      # your network too
+powershell -ExecutionPolicy Bypass -File start.ps1 -Public   # anyone with the link (needs cloudflared)
+```
+
+Ctrl+C stops it. It needs Python 3.12 on Windows with `aiohttp`, `psutil` and `numpy`, and WSL's `~/torchenv` (as `play_best.ps1` does).
+
+## What players see
+
+1. **Sign up:** a name and a level (beginner, intermediate, advanced). Beginners start in the tutorial.
+2. **Tutorial:** 10 short lessons with a question each, then an unrated practice game with hints.
+3. **Rated games:** the site picks the opponent, and the player's Elo updates after each game.
+4. **Leaderboard:** every rated player, next to the bots.
+
+A name belongs to the browser that made it. A return code (shown once) lets the player use it on another device.
+
+## Elo
+
+- The bots' Elos are measured on random decks (`bot_ratings.json`). HeuristicBot is 1500 on the site's scale.
+- A player's Elo is a probability curve. It starts wide around a guess for their level, and each game sharpens it.
+- **Next opponent:** the bot whose result is expected to tell us the most (largest expected drop in the curve's entropy).
+- Ratings are recomputed from the stored games, so nothing is lost if the method changes.
+- From turn 4 on, leaving counts as a loss. So does not moving for 5 minutes, or closing the page for 2 minutes.
+
+## How many can play at once
+
+Every second the site measures the PC's processor, graphics card and memory load. It also measures what each game costs,
+per kind of bot. A new game starts only if the processor and graphics card, plus that game's expected cost, stay at or
+under 60% (`-Target`). Memory has its own limit, 85%, because memory in use slows nothing down until it's nearly full.
+Everyone else waits in line, first come first served. So the limit moves with the bots in play and with whatever else the
+PC is doing. A bot's cost starts at a cautious guess and moves to the measured average.
+
+Games already running are never stopped, so other programs can still push the PC past 60%.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `server.py` | accounts, queue, live games, pages |
+| `webplay/game_proc.py` | one game in its own process |
+| `webplay/boardview.py` | what a player may see; checks their choices |
+| `webplay/rating.py` | Elo estimate and choice of opponent |
+| `webplay/load.py` | load, cost per game, room for more |
+| `webplay/roster.py` | the bots |
+| `webplay/net_server.py` | the bots' network (runs in WSL) |
+| `webplay/store.py` | the database, `data/webplay.sqlite3` (not in git) |
+| `webtools/calibrate.py` | measures the bots' Elos |
+| `webtools/fakeplayer.py` | fake players, for testing a running site |
+
+Tests: `python -m unittest discover -s tests`

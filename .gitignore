@@ -11,3 +11,6 @@ Code/GUI/data/
 # Cluster launcher (Code/Non-GUI/run.py): site settings and its venv
 Code/Non-GUI/cluster.json
 Code/Non-GUI/.venv-kf/
+
+# Website: player database, calibration log
+Code/Web/data/
