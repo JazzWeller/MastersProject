@@ -1,5 +1,6 @@
 """python -m unittest discover -s tests   (from Code/Web)"""
 
+import hashlib
 import json
 import os
 import random
@@ -141,19 +142,33 @@ class Accounts(unittest.TestCase):
     def setUp(self):
         self.s = Store(os.path.join(tempfile.mkdtemp(), "t.sqlite3"))
 
-    def test_name_is_kept_and_protected(self):
-        p, token, code = self.s.register("  Ann   Lee ", "beginner")
+    def test_name_alone_signs_in(self):
+        p, first = self.s.register("  Ann   Lee ", "beginner")
         self.assertEqual(p["name"], "Ann Lee")
-        self.assertEqual(self.s.by_token(token)["id"], p["id"])
         with self.assertRaises(AccountError):
             self.s.register("ann lee", "advanced")
         with self.assertRaises(AccountError):
-            self.s.sign_in("Ann Lee", "WRONG")
-        again, token2 = self.s.sign_in("ANN LEE", code.lower())
+            self.s.sign_in("Nobody Here")
+        again, second = self.s.sign_in("ANN  LEE")
         self.assertEqual(again["id"], p["id"])
-        self.assertIsNone(self.s.by_token(token))
+        for token in (first, second):  # both devices stay signed in
+            self.assertEqual(self.s.by_token(token)["id"], p["id"])
+        self.s.sign_out(first)
+        self.assertIsNone(self.s.by_token(first))
+        self.assertIsNotNone(self.s.by_token(second))
         self.assertIsNone(self.s.by_token(None))
-        self.assertIsNotNone(self.s.by_token(token2))
+
+    def test_players_from_before_keep_their_games_and_stay_signed_in(self):
+        path = os.path.join(tempfile.mkdtemp(), "old.sqlite3")
+        s = Store(path)
+        s._write("INSERT INTO players (name, name_key, token_hash, code_hash, level, created) VALUES ('Old','old',?,'x','beginner',0)",
+                 hashlib.sha256(b"oldtoken").hexdigest())
+        s.add_game(1, "heuristic", 0.0, 1.0, True, "3 keys", 20, 0)
+        s._write("DROP TABLE sessions")
+        s = Store(path)
+        self.assertEqual(s.by_token("oldtoken")["name"], "Old")
+        self.assertEqual(s.sign_in("old")[0]["id"], 1)
+        self.assertEqual(s.rated_results(1), [(0.0, 1.0)])
 
     def test_bad_names(self):
         for bad in ("", "ab", "x" * 21, "<b>hi</b>", "a\nb;--", "'; DROP", None, {"a": 1}):
@@ -161,7 +176,7 @@ class Accounts(unittest.TestCase):
                 self.s.register(bad, "beginner")
 
     def test_only_rated_games_count(self):
-        p, _, _ = self.s.register("Bob", "beginner")
+        p, _ = self.s.register("Bob", "beginner")
         self.s.add_game(p["id"], "heuristic", 0.0, 1.0, True, "3 keys", 20, 0)
         self.s.add_game(p["id"], "random", -900.0, 0.0, False, "3 keys", 20, 0)
         self.s.add_game(p["id"], "heuristic", 0.0, None, False, "left", 2, 0)

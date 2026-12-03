@@ -19,7 +19,7 @@ Ctrl+C stops it. It needs Python 3.12 on Windows with `aiohttp`, `psutil` and `n
 3. **Rated games:** the site picks the opponent, and the player's Elo updates after each game.
 4. **Leaderboard:** every rated player, next to the bots.
 
-A name belongs to the browser that made it. A return code (shown once) lets the player use it on another device.
+Returning players sign in with their name alone, from any device. Anyone who types a name can play as that player.
 
 ## Elo
 

@@ -368,8 +368,8 @@ def _same_site(request) -> bool:
     return origin is None or origin.split("://", 1)[-1] == request.headers.get("Host")
 
 
-def _signed_in(request, server, player, token, extra=None):
-    resp = web.json_response({"me": server.profile(player), **(extra or {})})
+def _signed_in(request, server, player, token):
+    resp = web.json_response({"me": server.profile(player)})
     secure = request.headers.get("X-Forwarded-Proto", request.scheme) == "https"
     resp.set_cookie(COOKIE, token, max_age=3600 * 24 * 730, httponly=True, samesite="Lax", secure=secure)
     return resp
@@ -391,9 +391,9 @@ async def api_account(request):
         if request.path.endswith("/register"):
             if body.get("level") not in LEVELS:
                 raise AccountError("Pick a level.")
-            player, token, code = server.store.register(body.get("name", ""), body["level"])
-            return _signed_in(request, server, player, token, {"code": code})
-        player, token = server.store.sign_in(body.get("name", ""), body.get("code", ""))
+            player, token = server.store.register(body.get("name", ""), body["level"])
+        else:
+            player, token = server.store.sign_in(body.get("name", ""))
         return _signed_in(request, server, player, token)
     except AccountError as e:
         return web.json_response({"error": str(e)}, status=400)
@@ -402,6 +402,9 @@ async def api_account(request):
 
 
 async def api_logout(request):
+    if not _same_site(request):
+        return web.json_response({"error": "Wrong site."}, status=403)
+    request.app[S].store.sign_out(request.cookies.get(COOKIE))
     resp = web.json_response({"ok": True})
     resp.del_cookie(COOKIE)
     return resp

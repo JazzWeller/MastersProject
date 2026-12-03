@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id), app = $("app");
 const HOUSE = { Brobnar: "#b5501f", Dis: "#c01f63", Logos: "#1f78a8", Mars: "#b03427", Sanctum: "#8a6d1c", Shadows: "#377a51", Untamed: "#4a7630" };
 let CARDS = {}, me = null, status = {}, ws = null, game = null, queue = null, page = "", picks = [], armed = null;
-let pending = [], pumping = false, closedByUs = false, lastPick = "", reconnectDelay = 800, newCode = null;
+let pending = [], pumping = false, closedByUs = false, lastPick = "", reconnectDelay = 800;
 
 // ---------------------------------------------------------------- helpers
 function el(tag, attrs, ...kids) {
@@ -65,17 +65,18 @@ function welcome() {
     if (!level) { err.textContent = "Pick a level."; return; }
     try {
       const r = await api("/api/register", { name: name.value, level });
-      me = r.me; newCode = r.code; page = level === "beginner" ? "tutorial" : "lobby"; connect();
+      me = r.me; page = level === "beginner" ? "tutorial" : "lobby"; connect();
       if (level === "beginner") tutorial(0); else lobby();
     } catch (e) { err.textContent = e.message; }
   };
-  const oldName = el("input", { maxlength: 20, placeholder: "Name", "aria-label": "Name" }), code = el("input", { maxlength: 12, placeholder: "Return code", "aria-label": "Return code" }), err2 = el("div", { class: "err", role: "alert" });
-  const back = async () => { try { const r = await api("/api/signin", { name: oldName.value, code: code.value }); me = r.me; page = ""; connect(); } catch (e) { err2.textContent = e.message; } };
+  const oldName = el("input", { maxlength: 20, placeholder: "Your name", "aria-label": "Your name from last time" }), err2 = el("div", { class: "err", role: "alert" });
+  const back = async () => { try { const r = await api("/api/signin", { name: oldName.value }); me = r.me; page = ""; connect(); } catch (e) { err2.textContent = e.message; } };
   show(el("div", { class: "page" }, header(), el("p", {}, "Play KeyForge against computer opponents. The site works out how good you are (your Elo) by picking the right opponent each game."),
     el("div", { class: "box" }, el("h2", {}, "New here?"), name, el("p", {}, "How well do you know KeyForge?"), levels, btn("Start", go, "primary"), err),
-    el("div", { class: "box" }, el("h3", {}, "Been here before?"), el("div", { class: "row" }, oldName, code, btn("Sign in", back)), err2),
+    el("div", { class: "box" }, el("h3", {}, "Been here before?"), el("div", { class: "row" }, oldName, btn("Sign in", back)), err2),
     el("p", {}, btn("See the leaderboard", leaderboard, "link"))));
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  oldName.addEventListener("keydown", (e) => { if (e.key === "Enter") back(); });
 }
 
 function ratingBox(r) {
@@ -88,7 +89,6 @@ function lobby() {
   closeModal(); closeMenu();
   const recent = me.recent || [];
   show(el("div", { class: "page" }, header(el("span", {}, "Hi, " + me.name), btn("Sign out", signOut, "link")),
-    newCode ? el("div", { class: "box" }, el("h3", {}, "Save your return code"), el("div", { class: "code" }, newCode), el("p", { class: "small dim" }, "You need it to use your name on another device. It's shown only this once."), btn("I saved it", () => { newCode = null; lobby(); })) : null,
     el("div", { class: "box" }, el("h2", {}, "Your Elo"), ratingBox(me.rating)),
     el("div", { class: "box" }, el("h2", {}, "Play a rated game"), el("p", {}, "You and the bot each get a random deck. The site picks the bot that will teach it the most about your Elo."),
       el("div", { class: "row" }, btn("Play", () => play(false), "primary"), el("span", { class: "dim small", id: "load" }, loadText(status))),
@@ -100,8 +100,7 @@ function lobby() {
 }
 
 async function signOut() {
-  if (newCode && !confirm("You haven't saved your return code. Without it, you can't use this name again. Sign out anyway?")) return;
-  await api("/api/logout", {}); closedByUs = true; if (ws) ws.close(); me = null; newCode = null; welcome();
+  await api("/api/logout", {}); closedByUs = true; if (ws) ws.close(); me = null; welcome();
 }
 
 async function leaderboard() {

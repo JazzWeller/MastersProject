@@ -1,7 +1,8 @@
 """Players and games, in SQLite (data/webplay.sqlite3).
 
-A name belongs to whoever first used it. Their browser keeps a secret token; on another device the return code lets
-them back in. Only hashes of the two are stored. Ratings are never stored: they're recomputed from the games.
+A name is all it takes to sign in, from any device. Each signed-in browser keeps a token, stored here as a hash (the
+players table's token_hash and code_hash are left over from when names had return codes). Ratings are never stored:
+they're recomputed from the games.
 """
 
 from __future__ import annotations
@@ -25,10 +26,11 @@ CREATE TABLE IF NOT EXISTS games (
     id INTEGER PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id), bot TEXT NOT NULL, bot_elo REAL NOT NULL,
     score REAL, rated INTEGER NOT NULL, reason TEXT NOT NULL, turns INTEGER NOT NULL, started REAL NOT NULL,
     ended REAL NOT NULL, record BLOB);
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id));
+INSERT OR IGNORE INTO sessions SELECT token_hash, id FROM players WHERE token_hash != '';
 CREATE INDEX IF NOT EXISTS games_player ON games(player_id, ended);
 """
 NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _\-]{1,18}[A-Za-z0-9]")
-_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no look-alikes
 
 
 class AccountError(Exception):
@@ -66,29 +68,34 @@ class Store:
 
     # ------------------------------------------------------------ players ----
     def register(self, raw_name: str, level: str):
-        """A new player: (player row, token, return code)."""
+        """A new player: (player row, token)."""
         name = clean_name(raw_name)
-        token = secrets.token_urlsafe(24)
-        code = "".join(secrets.choice(_CODE_ALPHABET) for _ in range(8))
         try:
-            pid = self._write(
-                "INSERT INTO players (name, name_key, token_hash, code_hash, level, created) VALUES (?,?,?,?,?,?)",
-                name, name.casefold(), _hash(token), _hash(code), level, time.time())
+            pid = self._write("INSERT INTO players (name, name_key, token_hash, code_hash, level, created) VALUES (?,?,'','',?,?)",
+                              name, name.casefold(), level, time.time())
         except sqlite3.IntegrityError:
-            raise AccountError("That name is taken. If it's yours, enter your return code.") from None
-        return self.player(pid), token, code
+            raise AccountError("That name is taken. If it's yours, sign in below.") from None
+        return self.player(pid), self._new_token(pid)
 
-    def sign_in(self, raw_name: str, code: str):
-        """Back in with a return code: (player row, new token). The old browser's token stops working."""
+    def sign_in(self, raw_name: str):
+        """Back in by name alone: (player row, token). Other devices stay signed in."""
         rows = self._all("SELECT * FROM players WHERE name_key=?", clean_name(raw_name).casefold())
-        if not rows or not secrets.compare_digest(rows[0]["code_hash"], _hash(str(code).strip().upper())):
-            raise AccountError("That name and return code don't match.")
+        if not rows:
+            raise AccountError("No player has that name yet.")
+        return rows[0], self._new_token(rows[0]["id"])
+
+    def _new_token(self, pid: int) -> str:
         token = secrets.token_urlsafe(24)
-        self._write("UPDATE players SET token_hash=? WHERE id=?", _hash(token), rows[0]["id"])
-        return rows[0], token
+        self._write("INSERT INTO sessions (token_hash, player_id) VALUES (?,?)", _hash(token), pid)
+        return token
+
+    def sign_out(self, token: Optional[str]) -> None:
+        if token:
+            self._write("DELETE FROM sessions WHERE token_hash=?", _hash(token))
 
     def by_token(self, token: Optional[str]):
-        rows = self._all("SELECT * FROM players WHERE token_hash=?", _hash(token)) if token else []
+        rows = self._all("SELECT p.* FROM players p JOIN sessions s ON s.player_id = p.id WHERE s.token_hash=?",
+                         _hash(token)) if token else []
         return rows[0] if rows else None
 
     def player(self, pid: int):
