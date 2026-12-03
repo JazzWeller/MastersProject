@@ -33,7 +33,8 @@ A name belongs to the browser that made it. A return code (shown once) lets the 
 
 Every second the site measures the PC's processor, graphics card and memory load. It also measures what each game costs,
 per kind of bot. A new game starts only if the processor and graphics card, plus that game's expected cost, stay at or
-under 60% (`-Target`). Memory has its own limit, 85%, because memory in use slows nothing down until it's nearly full.
+under 60% (`-Target`), and memory stays at or under 60% (`RAM_LIMIT` in `webplay/load.py`). Memory is usually what runs
+out first: the PC sits near 55% before anyone plays, which leaves room for about 9 games.
 Everyone else waits in line, first come first served. So the limit moves with the bots in play and with whatever else the
 PC is doing. A bot's cost starts at a cautious guess and moves to the measured average.
 

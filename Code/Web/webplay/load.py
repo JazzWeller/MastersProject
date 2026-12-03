@@ -2,7 +2,8 @@
 
 Three loads are watched for the whole PC: processor, graphics card, memory (each 0-100%). Each game's own cost is
 measured too, per kind of bot. A new game starts only if every load, plus what that game is expected to add, stays at
-or under its limit (processor and graphics card: the target, 60%; memory: 85%). So the limit n moves with the bots in play and with whatever else the PC is doing.
+or under its limit (processor and graphics card: the target, 60%; memory: 60%). So the limit n moves with the bots in play
+and with whatever else the PC is doing. Running games are never stopped, so other programs can push the PC past it.
 
 A bot's cost starts at a cautious guess (a bot thinking nonstop, measured on this PC) and moves to the measured
 average as games are played.
@@ -21,7 +22,7 @@ import psutil
 
 RESOURCES = ("cpu", "gpu", "ram")
 TARGET = 60.0
-RAM_LIMIT = 85.0  # memory has its own limit: being in use costs nothing until it is nearly full
+RAM_LIMIT = 60.0  # the whole PC's memory, other programs included
 WINDOW = 60.0  # seconds the PC's load is averaged over
 WARMUP = 60.0  # a new game is charged in full until it has had time to show in that average
 # Nonstop-thinking cost of one game, % of this PC: 18 such games used 55% processor and 9% graphics (2026-12-02).

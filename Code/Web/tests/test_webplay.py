@@ -205,7 +205,7 @@ class Load(unittest.TestCase):
     def test_any_resource_can_be_the_limit(self):
         self.settle(1, gpu=70)
         self.assertEqual(self.admit_all(), 0)
-        self.settle(1, gpu=5, ram=84.9)
+        self.settle(1, gpu=5, ram=59.9)
         self.assertEqual(self.admit_all(), 0)
 
     def test_limit_rises_as_games_prove_cheaper(self):
