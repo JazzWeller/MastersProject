@@ -37,7 +37,7 @@ def _run(conn) -> None:
     from .roster import BY_KEY, Bot, CountingClient
     import agent.agents.search_agent  # noqa: F401 -- warm the imports
     import agent.agents.net_agent  # noqa: F401
-    from keyforge.cards.decks import random_deck
+    from keyforge.cards.decks import Deck, random_deck
     from keyforge.config import GameConfig
     from keyforge.game import Game
 
@@ -54,9 +54,15 @@ def _run(conn) -> None:
     job = msg[1]
     spec = BY_KEY[job["bot"]]
     client = CountingClient(job["port"], job["authkey"]) if spec.uses_network else None
+    # Both games of a pair deal the same two decks from the seed; the rematch swaps them, and the other side starts.
     rng = random.Random(job["seed"])
-    game = Game(GameConfig(decks=(random_deck(rng, "Your deck"), random_deck(rng, "Bot's deck")),
-                           seed=rng.randrange(1, 2**31), max_turns=MAX_TURNS))
+    mine, theirs = random_deck(rng), random_deck(rng)
+    first = rng.choice((PLAYER, BOT))
+    if job.get("swapped"):
+        mine, theirs, first = theirs, mine, PLAYER + BOT - first
+        rng = random.Random(job["seed"] + ":rematch")  # its own shuffles and bot choices
+    game = Game(GameConfig(decks=(Deck(name="Your deck", pods=mine.pods), Deck(name="Bot's deck", pods=theirs.pods)),
+                           seed=rng.randrange(1, 2**31), max_turns=MAX_TURNS, first_player=first))
     bot = Bot(spec, rng.randrange(2**31), client)
     proc = psutil.Process()
 
@@ -109,4 +115,4 @@ def _run(conn) -> None:
 
     winner = game.result.get("winner")
     send("over", {"score": 0.5 if winner is None else float(winner == PLAYER), "reason": game.result.get("reason", ""),
-                  "turns": game.turn_number, "record": encode_record(game.config, game.choice_record)})
+                  "turns": game.turn_number, "keys": [game.players[PLAYER].keys, game.players[BOT].keys], "record": encode_record(game.config, game.choice_record)})

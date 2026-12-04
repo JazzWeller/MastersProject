@@ -13,7 +13,7 @@ import secrets
 import subprocess
 import time
 from collections import OrderedDict, deque
-from typing import Dict, Optional
+from typing import Dict, Optional, Tuple
 
 from aiohttp import WSMsgType, web
 
@@ -91,8 +91,8 @@ class Net:
 
 
 class Game:
-    def __init__(self, server: "Server", player, bot_key: str, rated: bool):
-        self.server, self.player, self.spec, self.rated = server, player, BY_KEY[bot_key], rated
+    def __init__(self, server: "Server", player, bot_key: str, rated: bool, deal: dict):
+        self.server, self.player, self.spec, self.rated, self.deal = server, player, BY_KEY[bot_key], rated, deal
         self.id = secrets.token_hex(6)
         self.started = self.last_move = time.time()
         self.turn, self.over = 0, False
@@ -111,7 +111,8 @@ class Game:
                 msg = await loop.run_in_executor(self.server.executor, self.conn.recv)
                 if msg[0] == "ready":
                     self.conn.send(("start", {"bot": self.spec.key, "port": self.server.net.port,
-                                              "authkey": self.server.net.authkey, "seed": secrets.token_hex(16)}))
+                                              "authkey": self.server.net.authkey, "seed": self.deal["seed"],
+                                              "swapped": self.deal["swapped"]}))
                 elif msg[0] == "decks":
                     self.decks = msg[1]
                 elif msg[0] == "update":
@@ -128,7 +129,7 @@ class Game:
                     self.server.monitor.game_report(self.id, msg[1]["cpu"], msg[1]["evals"], msg[1]["rss"])
                 elif msg[0] == "over":
                     r = msg[1]
-                    self.finish(r["score"], r["reason"], r["record"])
+                    self.finish(r["score"], r["reason"], r["record"], r.get("keys"))
                     return
                 elif msg[0] == "crash":
                     log.error("game %s (%s) crashed:\n%s", self.id, self.spec.key, msg[1])
@@ -141,7 +142,7 @@ class Game:
 
     def view(self, first_line: int = 0, events=()) -> dict:
         """`events`: what just happened, to animate; none for a page that's only catching up."""
-        return {"type": "game", "id": self.id, "rated": self.rated, "bot": self.server.bot_card(self.spec.key),
+        return {"type": "game", "id": self.id, "rated": self.rated, "rematch": self.deal["swapped"], "bot": self.server.bot_card(self.spec.key),
                 "board": self.state["board"] if self.state else None, "decision": self.state["decision"] if self.state else None,
                 "thinking": bool(self.state and self.state["bot_thinking"]), "events": list(events), "log": self.log[first_line:], "log_from": first_line,
                 "decks": self.decks if first_line == 0 else None}
@@ -162,7 +163,7 @@ class Game:
         counts = self.turn >= FREE_LEAVE_TURNS
         self.finish(0.0 if counts else None, reason)
 
-    def finish(self, score, reason, record=None):
+    def finish(self, score, reason, record=None, keys=None):
         if self.over:
             return
         self.over = True
@@ -170,12 +171,14 @@ class Game:
         self.server.games.pop(self.player["id"], None)
         pid, rated = self.player["id"], self.rated and score is not None
         before = self.server.rating(pid)
+        paired = rated and self.deal["pair"]  # an unrated game opens no pair (and a rematch left early stays owed)
         self.server.store.add_game(pid, self.spec.key, self.server.ratings[self.spec.key], score, rated, reason, self.turn,
-                                   self.started, record)
+                                   self.started, record, self.deal["seed"] if paired else None, paired and self.deal["swapped"], keys)
         self.server.forget_rating(pid)
         after = self.server.rating(pid)
         self.server.push(pid, {"type": "over", "score": score, "reason": reason, "rated": rated, "turns": self.turn,
                                "bot": self.server.bot_card(self.spec.key), "before": before.summary(), "after": after.summary(),
+                               "rematch_next": bool(self.server.rematch(pid)),
                                "board": self.state["board"] if self.state else None})
         self._send(("quit",))
         self.server.retire(self.proc)
@@ -247,7 +250,9 @@ class Server:
     def profile(self, player) -> dict:
         recent = [{"bot": self.bot_card(g["bot"]) if g["bot"] in BY_KEY else None, "score": g["score"], "rated": bool(g["rated"]),
                    "reason": g["reason"], "turns": g["turns"]} for g in self.store.recent_games(player["id"])]
+        r = self.rematch(player["id"])
         return {"name": player["name"], "level": player["level"], "tutorial_done": bool(player["tutorial_done"]),
+                "rematch": self.bot_card(r["bot"]) if r else None,
                 "rating": self.rating(player["id"]).summary(), "recent": recent}
 
     def leaderboard(self):
@@ -262,10 +267,21 @@ class Server:
         return self._boards[1]
 
     # -------------------------------------------------------------- queue ----
-    def next_bot(self, pid: int, tutorial: bool) -> str:
-        if self.force_bot:
-            return self.force_bot
-        return WEAKEST if tutorial else self.rating(pid).best_opponent(self.ratings)
+    def rematch(self, pid: int) -> Optional[dict]:
+        """The rated game whose rematch (same bot, decks swapped) is this player's next rated game, if any."""
+        results = self.store.rated_results(pid)
+        last = results[-1] if results else None
+        return last if last and last["pair"] and not last["swapped"] and last["bot"] in BY_KEY else None
+
+    def next_game(self, pid: int, tutorial: bool) -> Tuple[str, dict]:
+        """(bot, deal). A rated game opens a pair; the next rated game is its rematch with the decks swapped."""
+        if tutorial:
+            return self.force_bot or WEAKEST, {"seed": secrets.token_hex(16), "swapped": False, "pair": False}
+        r = self.rematch(pid)
+        if r:
+            return r["bot"], {"seed": r["pair"], "swapped": True, "pair": True}
+        bot = self.force_bot or self.rating(pid).best_opponent(self.ratings)
+        return bot, {"seed": secrets.token_hex(16), "swapped": False, "pair": True}
 
     def admit_soon(self):
         self._admit.set()
@@ -286,13 +302,14 @@ class Server:
             changed = True
         while self.queue:
             pid, entry = next(iter(self.queue.items()))
-            bot = self.next_bot(pid, entry["tutorial"])
+            bot, deal = entry.get("next") or self.next_game(pid, entry["tutorial"])
+            entry["next"] = (bot, deal)  # the same choice while waiting for room
             spec = BY_KEY[bot]
             if (spec.uses_network and not self.net.ready) or self.monitor.room_for(spec) < 1:
                 break  # first come, first served: nobody jumps ahead
             del self.queue[pid]
             changed = True
-            game = Game(self, self.store.player(pid), bot, rated=not entry["tutorial"])
+            game = Game(self, self.store.player(pid), bot, rated=not entry["tutorial"], deal=deal)
             self.games[pid] = game
             self.monitor.game_started(game.id, spec)
         if changed or self.queue:
@@ -303,7 +320,7 @@ class Server:
             self.push(pid, {"type": "queue", "place": i + 1, "of": len(self.queue), **self.status(pid)})
 
     def status(self, pid: Optional[int] = None) -> dict:
-        spec = BY_KEY[self.next_bot(pid, False)] if pid is not None else BY_KEY["search100"]
+        spec = BY_KEY[self.next_game(pid, False)[0]] if pid is not None else BY_KEY["search100"]
         return {"status": {**self.monitor.status(spec), "queued": len(self.queue), "net": self.net.ready}}
 
     async def housekeeping(self):

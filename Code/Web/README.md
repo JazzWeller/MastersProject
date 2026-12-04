@@ -28,7 +28,7 @@ Ctrl+C stops it. It needs Python 3.12 on Windows with `aiohttp`, `psutil` and `n
 
 1. **Sign up:** a name and a level (beginner, intermediate, advanced). Beginners start in the tutorial.
 2. **Tutorial:** 10 short lessons with a question each, then an unrated practice game with hints.
-3. **Rated games:** the site picks the opponent, and the player's Elo updates after each game.
+3. **Rated games:** in pairs. The site picks the opponent; the next rated game is a rematch against it with the two decks swapped. The player's Elo updates after each game.
 4. **Leaderboard:** every rated player, next to the bots.
 
 Returning players sign in with their name alone, from any device. Anyone who types a name can play as that player.
@@ -37,7 +37,13 @@ Returning players sign in with their name alone, from any device. Anyone who typ
 
 - The bots' Elos are measured on random decks (`bot_ratings.json`). HeuristicBot is 0, as in the report; weaker players and bots are below 0.
 - A player's Elo is a probability curve. It starts wide around a guess for their level, and each game sharpens it.
-- **Next opponent:** the bot whose result is expected to tell us the most (largest expected drop in the curve's entropy).
+- **Next opponent:** the bot whose pair of games is expected to tell us the most (largest expected drop in the curve's entropy).
+- **Only wins and losses count.** How lopsided a win was (keys) depends on play style, so it's recorded but never rated.
+- **Rematches with the decks swapped.** Deck luck decides a lot: fitted on 4,444 deck-swapped bot pairs, a deck pair's lean
+  has a spread of 1.25 on the win/loss log-odds scale (`deck_model.json`, `webtools/fit_decks.py`). The rating reads a
+  pair together, so that luck cancels; a pair left at one game counts as one game. The rematch also flips who goes first.
+- **Drift:** a player's strength may move about 5 Elo per game (was 15, which stopped the ± from ever getting below about
+  140). Simulated against the real bots, the ± (95%) reaches 100 after about 50 games.
 - Ratings are recomputed from the stored games, so nothing is lost if the method changes.
 - From turn 4 on, leaving counts as a loss. So does not moving for 5 minutes, or closing the page for 2 minutes.
 
@@ -67,6 +73,8 @@ Games already running are never stopped, so other programs can still push the PC
 | `webplay/net_server.py` | the bots' network (runs in WSL) |
 | `webplay/store.py` | the database, `data/webplay.sqlite3` (not in git) |
 | `webtools/calibrate.py` | measures the bots' Elos |
+| `webtools/margins.py` | deck-swapped bot games recording keys and Æmber (data/margins.jsonl) |
+| `webtools/fit_decks.py` | fits deck luck from both bot logs, writes `deck_model.json` |
 | `webtools/fakeplayer.py` | fake players, for testing a running site |
 
 Tests: `python -m unittest discover -s tests`

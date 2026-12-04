@@ -90,8 +90,10 @@ function lobby() {
   const recent = me.recent || [];
   show(el("div", { class: "page" }, header(el("span", {}, "Hi, " + me.name), btn("Sign out", signOut, "link")),
     el("div", { class: "box" }, el("h2", {}, "Your Elo"), ratingBox(me.rating)),
-    el("div", { class: "box" }, el("h2", {}, "Play a rated game"), el("p", {}, "You and the bot each get a random deck. The site picks the bot that will teach it the most about your Elo."),
-      el("div", { class: "row" }, btn("Play", () => play(false), "primary"), el("span", { class: "dim small", id: "load" }, loadText(status))),
+    el("div", { class: "box" }, el("h2", {}, me.rematch ? "Play your rematch" : "Play a rated game"),
+      el("p", {}, me.rematch ? `Against ${me.rematch.name} again, with the two decks from your last game swapped. Over the pair, the luck of the decks cancels out.`
+        : "You and the bot each get a random deck. Then comes a rematch with the decks swapped, so the luck of the decks cancels out. The site picks the bot that will teach it the most about your Elo."),
+      el("div", { class: "row" }, btn(me.rematch ? "Play the rematch" : "Play", () => play(false), "primary"), el("span", { class: "dim small", id: "load" }, loadText(status))),
       el("p", { class: "small dim" }, "From turn 4 on, leaving counts as a loss. So does not moving for 5 minutes.")),
     el("div", { class: "box" }, el("h3", {}, "Learn"), el("div", { class: "row" }, btn("Tutorial", () => tutorial(0)), btn("Practice game (not rated)", () => play(true)), btn("Leaderboard", leaderboard))),
     recent.length ? el("div", { class: "box" }, el("h3", {}, "Your last games"), el("table", {}, recent.map((g) => el("tr", {},
@@ -215,9 +217,10 @@ function gameOver(m) {
   const reason = { "3 keys": won ? "You forged 3 keys." : "Your opponent forged 3 keys.", left: "You left the game.", idle: "You didn't move for 5 minutes.", "turn limit": "The game reached 200 turns.", crash: "Something broke on our side. Sorry! This game doesn't count." }[m.reason] || "";
   const d = m.after.elo - m.before.elo, change = d === 0 ? "Your Elo stayed the same." : `Your Elo went ${d > 0 ? "up" : "down"} by ${Math.abs(d)}.`;
   const toLobby = () => { closeModal(); page = "lobby"; send({ type: "lobby" }); };
+  const next = m.rematch_next ? el("p", {}, `Next comes the rematch: ${m.bot.name} again, with the decks swapped.`) : null;
   openModal(el("div", { class: "box" }, el("h2", {}, title), el("p", {}, reason), el("p", {}, `Your opponent was ${m.bot.name} (Elo ${m.bot.elo}). It ${m.bot.blurb.startsWith("a ") ? "is " : ""}${m.bot.blurb}.`),
-    m.rated ? el("div", {}, ratingBox(m.after), el("p", {}, change)) : el("p", { class: "dim" }, "This game didn't change your Elo."),
-    el("div", { class: "row" }, btn("Play a rated game", () => { closeModal(); play(false); }, "primary"), btn("Look at the board", closeModal), btn("Main page", toLobby))), false);
+    m.rated ? el("div", {}, ratingBox(m.after), el("p", {}, change)) : el("p", { class: "dim" }, "This game didn't change your Elo."), next,
+    el("div", { class: "row" }, btn(m.rematch_next ? "Play the rematch" : "Play a rated game", () => { closeModal(); play(false); }, "primary"), btn("Look at the board", closeModal), btn("Main page", toLobby))), false);
 }
 
 // ---------------------------------------------------------------- the board

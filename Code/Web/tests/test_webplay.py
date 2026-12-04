@@ -147,6 +147,24 @@ class Ratings(unittest.TestCase):
         self.assertEqual(Rating("intermediate").summary()["elo"], 0)
         self.assertLess(Rating("beginner").summary()["elo"], 0)
 
+    def test_a_rematch_reads_the_pair_together(self):
+        """Winning with both decks can't be deck luck, so a pair won twice says more than two unrelated wins;
+        a split pair against an equal bot is what equal players get, so it leaves the guess where it was."""
+        pair = [{"bot_elo": 0.0, "score": 1.0, "pair": "x", "swapped": False}, {"bot_elo": 0.0, "score": 1.0, "pair": "x", "swapped": True}]
+        apart = [(0.0, 1.0), (0.0, 1.0)]
+        self.assertGreater(Rating.replay("intermediate", pair).elo, Rating.replay("intermediate", apart).elo)
+        split = [dict(pair[0]), dict(pair[1], score=0.0)]
+        self.assertAlmostEqual(Rating.replay("intermediate", split).elo, 0.0, delta=1)
+        # A pair left after its first game counts as that one game.
+        lone = Rating.replay("intermediate", [pair[0], (0.0, 0.0)])
+        two = Rating.replay("intermediate", [(0.0, 1.0), (0.0, 0.0)])
+        self.assertAlmostEqual(lone.elo, two.elo, delta=1)
+        self.assertEqual(lone.games, 2)
+
+    def test_win_chance_is_the_elo_curve(self):
+        for gap in (0, 100, 300):
+            self.assertAlmostEqual(float(win_chance(gap, 0.0)), 1 / (1 + 10 ** (-gap / 400)), delta=0.02)
+
     def test_roster_is_rated(self):
         self.assertEqual(set(load_ratings()), {b.key for b in ROSTER})
 
@@ -181,7 +199,20 @@ class Accounts(unittest.TestCase):
         s = Store(path)
         self.assertEqual(s.by_token("oldtoken")["name"], "Old")
         self.assertEqual(s.sign_in("old")[0]["id"], 1)
-        self.assertEqual(s.rated_results(1), [(0.0, 1.0)])
+        self.assertEqual(s.rated_results(1), [{"bot": "heuristic", "bot_elo": 0.0, "score": 1.0, "pair": None, "swapped": False}])
+
+    def test_old_databases_gain_the_rematch_columns(self):
+        import sqlite3
+        path = os.path.join(tempfile.mkdtemp(), "older.sqlite3")
+        db = sqlite3.connect(path)
+        db.executescript("""CREATE TABLE games (id INTEGER PRIMARY KEY, player_id INTEGER NOT NULL, bot TEXT NOT NULL, bot_elo REAL NOT NULL,
+            score REAL, rated INTEGER NOT NULL, reason TEXT NOT NULL, turns INTEGER NOT NULL, started REAL NOT NULL, ended REAL NOT NULL, record BLOB);
+            INSERT INTO games VALUES (1, 1, 'policy', 223.7, 0.0, 1, '3 keys', 20, 0, 0, NULL);""")
+        db.commit()
+        db.close()
+        s = Store(path)
+        s.add_game(1, "heuristic", 0.0, 1.0, True, "3 keys", 20, 0, deal="d", swapped=False, keys=[3, 1])
+        self.assertEqual([(r["pair"], r["swapped"]) for r in s.rated_results(1)], [(None, False), ("d", False)])
 
     def test_bad_names(self):
         for bad in ("", "ab", "x" * 21, "<b>hi</b>", "a\nb;--", "'; DROP", None, {"a": 1}):
@@ -193,7 +224,7 @@ class Accounts(unittest.TestCase):
         self.s.add_game(p["id"], "heuristic", 0.0, 1.0, True, "3 keys", 20, 0)
         self.s.add_game(p["id"], "random", -900.0, 0.0, False, "3 keys", 20, 0)
         self.s.add_game(p["id"], "heuristic", 0.0, None, False, "left", 2, 0)
-        self.assertEqual(self.s.rated_results(p["id"]), [(0.0, 1.0)])
+        self.assertEqual(self.s.rated_results(p["id"]), [{"bot": "heuristic", "bot_elo": 0.0, "score": 1.0, "pair": None, "swapped": False}])
         self.assertEqual(len(self.s.recent_games(p["id"])), 3)
 
 

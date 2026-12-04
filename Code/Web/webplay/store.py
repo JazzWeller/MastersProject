@@ -56,6 +56,11 @@ class Store:
         self._db = sqlite3.connect(path, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.executescript(_SCHEMA)
+        have = {r["name"] for r in self._db.execute("PRAGMA table_info(games)")}
+        for col, kind in (("deal", "TEXT"), ("swapped", "INTEGER NOT NULL DEFAULT 0"), ("keys", "TEXT")):
+            if col not in have:  # added 2026-12-04: rematches with the decks swapped; keys only recorded, never rated
+                self._db.execute(f"ALTER TABLE games ADD COLUMN {col} {kind}")
+        self._db.commit()
         self._lock = threading.Lock()
 
     def _all(self, sql, *args) -> List[sqlite3.Row]:
@@ -105,15 +110,20 @@ class Store:
         self._write("UPDATE players SET tutorial_done=1 WHERE id=?", pid)
 
     # -------------------------------------------------------------- games ----
-    def add_game(self, player_id, bot, bot_elo, score, rated, reason, turns, started, record=None) -> int:
+    def add_game(self, player_id, bot, bot_elo, score, rated, reason, turns, started, record=None,
+                 deal=None, swapped=False, keys=None) -> int:
+        """`deal`: the seed both games of a pair deal their decks from (the rematch has `swapped`); `keys`: [player's, bot's]."""
         return self._write(
-            "INSERT INTO games (player_id, bot, bot_elo, score, rated, reason, turns, started, ended, record) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?)",
-            player_id, bot, bot_elo, score, int(rated), reason, turns, started, time.time(), record)
+            "INSERT INTO games (player_id, bot, bot_elo, score, rated, reason, turns, started, ended, record, deal, swapped, keys) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            player_id, bot, bot_elo, score, int(rated), reason, turns, started, time.time(), record,
+            deal, int(swapped), None if keys is None else ",".join(map(str, keys)))
 
     def rated_results(self, player_id):
-        return [(r["bot_elo"], r["score"]) for r in
-                self._all("SELECT bot_elo, score FROM games WHERE player_id=? AND rated=1 ORDER BY id", player_id)]
+        """Oldest first, for Rating.replay: a game and its rematch share `pair`."""
+        return [{"bot": r["bot"], "bot_elo": r["bot_elo"], "score": r["score"], "pair": r["deal"], "swapped": bool(r["swapped"])}
+                for r in self._all("SELECT bot, bot_elo, score, deal, swapped FROM games WHERE player_id=? AND rated=1 ORDER BY id",
+                                   player_id)]
 
     def recent_games(self, player_id, n=10):
         return self._all("SELECT bot, score, rated, reason, turns, ended FROM games WHERE player_id=? ORDER BY id DESC LIMIT ?",
