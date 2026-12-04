@@ -573,6 +573,10 @@ def restringuntus(game, card):
     opponent = opponent_of(game, card)
     houses = game.player_houses(opponent.id)
     chosen = yield from game.choose_house(card.controller, "Restringuntus: choose a house to deny your opponent", houses)
+    # "...until Restringuntus leaves play": if it already has (destroyed on entering play), the
+    # ban would never end, because its leave-play cleanup ran before the ban existed.
+    if game.find_play_area(card) is None:
+        return
     game.active_effects.add(DurationEffect(card, card.controller, INFINITE, opponent.id, "CannotChooseHouse", "add", chosen))
 
 

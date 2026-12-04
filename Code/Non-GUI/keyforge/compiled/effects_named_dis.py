@@ -8,7 +8,7 @@ called as `routine(_kfF=frame, _sent=sent)` it resumes a frame.
 # fmt: off
 # flake8: noqa
 SOURCE = 'keyforge/effects/named/dis.py'
-SOURCE_SHA256 = '8337b7462dd20fc7fe7686145820bff6d48562d30af64105f1ac03e783e0e6a3'
+SOURCE_SHA256 = 'a9d17110a433846dc0be629e89fb990fe3734b5fd62efa3daf795fbf0065693a'
 
 # Placeholder defaults: the loader rebuilds every function here in the source module's globals,
 # with the original function's own defaults.
@@ -1526,6 +1526,8 @@ def _kfmk_restringuntus(_kfN, _kfR):
     elif _pc == 1:
         _pc = 0
         chosen = _sent
+    if game.find_play_area(card) is None:
+        return
     game.active_effects.add(DurationEffect(card, card.controller, INFINITE, opponent.id, 'CannotChooseHouse', 'add', chosen))
     return None
   return _kfr_restringuntus
@@ -1533,7 +1535,7 @@ def _kfmk_restringuntus(_kfN, _kfR):
 
 def _kfmk__shaffles_handler__handler(_kfN, _kfR):
   def _kfr__shaffles_handler__handler(game=_kf_U, event=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # effects/named/dis.py:584 _shaffles_handler.<locals>.handler
+    # effects/named/dis.py:588 _shaffles_handler.<locals>.handler
     if _kfF is None:  # a fresh call: Python bound the arguments
         _kfc_shaffles_card = _kf_closure[0]
         _pc = 0
@@ -1562,7 +1564,7 @@ def _kfmk__shaffles_handler__handler(_kfN, _kfR):
 
 def _kfmk_tocsin(_kfN, _kfR):
   def _kfr_tocsin(game=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # effects/named/dis.py:592 tocsin
+    # effects/named/dis.py:596 tocsin
     if _kfF is None:  # a fresh call: Python bound the arguments
         _pc = 0
     else:  # resuming a suspended frame
@@ -1587,7 +1589,7 @@ def _kfmk_tocsin(_kfN, _kfR):
 
 def _kfmk_tolas_trigger(_kfN, _kfR):
   def _kfr_tolas_trigger(game=_kf_U, event=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # effects/named/dis.py:600 tolas_trigger
+    # effects/named/dis.py:604 tolas_trigger
     if _kfF is None:  # a fresh call: Python bound the arguments
         destroyed_card = _kf_U
         _pc = 0
@@ -1616,7 +1618,7 @@ def _kfmk_tolas_trigger(_kfN, _kfR):
 
 def _kfmk_truebaru_destroyed(_kfN, _kfR):
   def _kfr_truebaru_destroyed(game=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # effects/named/dis.py:607 truebaru_destroyed
+    # effects/named/dis.py:611 truebaru_destroyed
     if _kfF is None:  # a fresh call: Python bound the arguments
         _pc = 0
     else:  # resuming a suspended frame
@@ -1681,9 +1683,9 @@ ROUTINES = [
     ('overlord_greking_on_destroyed_fighting', 514, _kfmk_overlord_greking_on_destroyed_fighting, ('game', 'survivor', 'victim', 'new_controller', 'owner'), (), (), {1: 518, 2: 528}, None, {1: 'decision', 2: 'decision'}, {1: (('decision', 'yield', (), ()),), 2: ()}),
     ('stealer_of_souls_on_destroyed_fighting', 531, _kfmk_stealer_of_souls_on_destroyed_fighting, ('game', 'survivor', 'victim', 'owner'), (), (), {1: 544}, None, {1: 'decision'}, {1: ()}),
     ('master_of_n.<locals>.effect', 548, _kfmk_master_of_n__effect, ('game', 'card', 'choice', 'do_it', 'targets', '_kfc_n'), ('n',), (), {1: 553, 2: 559, 3: 563}, None, {1: 'game.yes_no', 2: 'game.choose_cards', 3: 'game.destroy_cards'}, {1: (('pause', 'game.choose_cards', ('?', '?', '?', 1, 1), (('source_card', '?'), ('intent', 'DecisionIntent.DESTROY'), ('affects', 'Affects.ANY'))), ('pause', 'game.destroy_cards', ('?',), ())), 2: (('pause', 'game.destroy_cards', ('?',), ()),), 3: ()}),
-    ('restringuntus', 572, _kfmk_restringuntus, ('game', 'card', 'chosen', 'houses', 'opponent'), (), (), {1: 575}, None, {1: 'game.choose_house'}, {1: ()}),
-    ('_shaffles_handler.<locals>.handler', 584, _kfmk__shaffles_handler__handler, ('game', 'event', '_kfc_shaffles_card'), ('shaffles_card',), (), {1: 588}, None, {1: 'decision'}, {1: ()}),
-    ('tocsin', 592, _kfmk_tocsin, ('game', 'card'), (), (), {1: 593}, None, {1: 'steps.discard_random'}, {1: ()}),
-    ('tolas_trigger', 600, _kfmk_tolas_trigger, ('game', 'event', 'destroyed_card'), (), (), {1: 604}, None, {1: 'decision'}, {1: ()}),
-    ('truebaru_destroyed', 607, _kfmk_truebaru_destroyed, ('game', 'card'), (), (), {1: 611}, None, {1: 'decision'}, {1: ()}),
+    ('restringuntus', 572, _kfmk_restringuntus, ('game', 'card', 'chosen', 'houses', 'opponent'), (), (), {1: 575}, None, {1: 'game.choose_house'}, {1: (('step', 'game.find_play_area', ('?',), ()),)}),
+    ('_shaffles_handler.<locals>.handler', 588, _kfmk__shaffles_handler__handler, ('game', 'event', '_kfc_shaffles_card'), ('shaffles_card',), (), {1: 592}, None, {1: 'decision'}, {1: ()}),
+    ('tocsin', 596, _kfmk_tocsin, ('game', 'card'), (), (), {1: 597}, None, {1: 'steps.discard_random'}, {1: ()}),
+    ('tolas_trigger', 604, _kfmk_tolas_trigger, ('game', 'event', 'destroyed_card'), (), (), {1: 608}, None, {1: 'decision'}, {1: ()}),
+    ('truebaru_destroyed', 611, _kfmk_truebaru_destroyed, ('game', 'card'), (), (), {1: 615}, None, {1: 'decision'}, {1: ()}),
 ]

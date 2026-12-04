@@ -694,7 +694,7 @@ const Table = (() => {
     e.className = "ask" + (big ? " under" : "");
     const light = (h, on) => { for (const t of toks.values()) t.e.classList.toggle("hi", Boolean(on && t.card && t.card.house === h && (t.pos.where === "hand" || (t.pos.where === "play" && t.pos.y > m.y)))); };
     const archive = d.kind === "TAKE_ARCHIVE" ? el("div", { class: "mini" }, game.board.players.me.archive.map((c) => el("img", { src: art(c.name), alt: c.name, title: c.name, onmouseenter: () => peek(c.name), onclick: () => zoom(c.name) }))) : null;
-    e.replaceChildren(el("div", { class: "askq" }, q), archive || "", el("div", { class: big || d.kind === "YES_NO" || d.kind === "TAKE_ARCHIVE" ? "pair" : "rows" }, rows.map((o) => {
+    e.replaceChildren(el("div", { class: "askq" }, q), d.note ? el("div", { class: "dim small", style: "text-align:center;margin:-4px 0 8px" }, d.note) : "", archive || "", el("div", { class: big || d.kind === "YES_NO" || d.kind === "TAKE_ARCHIVE" ? "pair" : "rows" }, rows.map((o) => {
       const n = picks.indexOf(o.i);
       return el("button", { class: (n >= 0 || (big && o.label.startsWith("Keep")) ? "primary " : "") + (o.house ? "hs" : ""), style: o.house ? "border-color:" + HOUSE[o.house] : "", onclick: () => choose(o.i), onmouseenter: () => o.house && light(o.house, true), onmouseleave: () => o.house && light(o.house, false) },
         o.house ? el("i", { class: "dot", style: "background:" + HOUSE[o.house] }) : null, el("b", {}, (d.ordered && n >= 0 ? n + 1 + ". " : "") + o.label), o.detail ? el("span", { class: "dim small" }, o.detail) : null);

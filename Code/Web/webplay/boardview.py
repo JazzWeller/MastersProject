@@ -212,6 +212,11 @@ def decision(game, viewer: int) -> Optional[dict]:
            "ordered": d.kind == DecisionKind.ORDER_EFFECTS, "min": d.min_n, "max": d.max_n}
     if d.source_card is not None:
         out["source"] = d.source_card.name
+    if d.kind == DecisionKind.CHOOSE_HOUSE:  # say why a house of yours is missing (Restringuntus)
+        banned = [f"{e.value.value} (because of {e.source_card.name})"
+                  for e in game.active_effects.duration_effects_for("CannotChooseHouse", viewer) if e.is_active(game)]
+        if banned:
+            out["note"] = "You can't choose " + ", ".join(banned)
     if d.kind == DecisionKind.CHOOSE_ACTION:
         blocked = {}
         usable = {o["iid"] for o in options if "iid" in o}

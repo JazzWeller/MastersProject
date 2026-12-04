@@ -429,6 +429,16 @@ class TestDisPhase2(unittest.TestCase):
         game.leave_play(restr)
         self.assertNotIn(House.SHADOWS, p2.get_cannot_choose_houses(game))
 
+    def test_restringuntus_gone_before_its_play_ability_bans_nothing(self):
+        """Destroyed on entering play, before "Play:" resolves: the ban would never be lifted."""
+        game = new_game()
+        p2 = game.players[2]
+        restr = put_creature(game, 1, "Restringuntus")
+        game.players[1].play_area.remove(restr)
+        game.leave_play(restr)
+        run_hook(game, named.restringuntus, restr, answers=[House.SHADOWS])
+        self.assertEqual(p2.get_cannot_choose_houses(game), frozenset())
+
     def test_shaffles_drains_opponent_at_end_of_controllers_turn(self):
         game = new_game()
         p2 = game.players[2]
