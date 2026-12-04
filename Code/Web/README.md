@@ -27,7 +27,7 @@ Ctrl+C stops it. It needs Python 3.12 on Windows with `aiohttp`, `psutil` and `n
 ## What players see
 
 1. **Sign up:** a name and a level (beginner, intermediate, advanced). Beginners start in the tutorial.
-2. **Tutorial:** 10 short lessons with a question each, then an unrated practice game with hints.
+2. **Tutorial:** a guided game against a scripted bot, with set cards (`webplay/guided.py`). A guide on the table explains each step, and only the move it asks for can be clicked. The player wins on turn 10 by forging a third key; that marks the tutorial done. Then an unrated practice game with hints. The short rules stay under Help in every game (`static/tutorial.js`).
 3. **Rated games:** in pairs. The site picks the opponent; the next rated game is a rematch against it with the two decks swapped. The player's Elo updates after each game.
 4. **Leaderboard:** every rated player, next to the bots.
 
@@ -65,6 +65,7 @@ Games already running are never stopped, so other programs can still push the PC
 | `server.py` | accounts, queue, live games, pages |
 | `webplay/game_proc.py` | one game in its own process |
 | `webplay/boardview.py` | what a player may see; checks their choices |
+| `webplay/guided.py` | the tutorial game: stacked decks, the bot's script, the guide's steps |
 | `static/board.js` | the table: layout, card piles and animations, like the desktop game |
 | `static/app.js` | the other pages, the connection, sending choices |
 | `webplay/rating.py` | Elo estimate and choice of opponent |

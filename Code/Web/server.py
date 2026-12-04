@@ -90,9 +90,14 @@ class Net:
             self._proc.stdin.close()  # net_server.py exits with it
 
 
+MODES = ("rated", "practice", "guided")  # guided: the tutorial game (webplay/guided.py)
+TUTOR = {"key": "tutor", "name": "Training bot", "blurb": "follows the tutorial's script", "elo": None}
+
+
 class Game:
     def __init__(self, server: "Server", player, bot_key: str, rated: bool, deal: dict):
         self.server, self.player, self.spec, self.rated, self.deal = server, player, BY_KEY[bot_key], rated, deal
+        self.guided = bool(deal.get("guided"))
         self.id = secrets.token_hex(6)
         self.started = self.last_move = time.time()
         self.turn, self.over = 0, False
@@ -112,7 +117,7 @@ class Game:
                 if msg[0] == "ready":
                     self.conn.send(("start", {"bot": self.spec.key, "port": self.server.net.port,
                                               "authkey": self.server.net.authkey, "seed": self.deal["seed"],
-                                              "swapped": self.deal["swapped"]}))
+                                              "swapped": self.deal["swapped"], "guided": self.guided}))
                 elif msg[0] == "decks":
                     self.decks = msg[1]
                 elif msg[0] == "update":
@@ -142,10 +147,13 @@ class Game:
 
     def view(self, first_line: int = 0, events=()) -> dict:
         """`events`: what just happened, to animate; none for a page that's only catching up."""
-        return {"type": "game", "id": self.id, "rated": self.rated, "rematch": self.deal["swapped"], "bot": self.server.bot_card(self.spec.key),
+        return {"type": "game", "id": self.id, "rated": self.rated, "guided": self.guided, "rematch": self.deal["swapped"], "bot": self.bot_card(),
                 "board": self.state["board"] if self.state else None, "decision": self.state["decision"] if self.state else None,
                 "thinking": bool(self.state and self.state["bot_thinking"]), "events": list(events), "log": self.log[first_line:], "log_from": first_line,
                 "decks": self.decks if first_line == 0 else None}
+
+    def bot_card(self) -> dict:
+        return TUTOR if self.guided else self.server.bot_card(self.spec.key)
 
     def pick(self, did, picks):
         if not self.over and self.my_move and type(did) is int:
@@ -172,12 +180,16 @@ class Game:
         pid, rated = self.player["id"], self.rated and score is not None
         before = self.server.rating(pid)
         paired = rated and self.deal["pair"]  # an unrated game opens no pair (and a rematch left early stays owed)
-        self.server.store.add_game(pid, self.spec.key, self.server.ratings[self.spec.key], score, rated, reason, self.turn,
-                                   self.started, record, self.deal["seed"] if paired else None, paired and self.deal["swapped"], keys)
+        if self.guided:  # the tutorial isn't a game record; winning it (the script's end) finishes the tutorial
+            if score == 1:
+                self.server.store.finish_tutorial(pid)
+        else:
+            self.server.store.add_game(pid, self.spec.key, self.server.ratings[self.spec.key], score, rated, reason, self.turn,
+                                       self.started, record, self.deal["seed"] if paired else None, paired and self.deal["swapped"], keys)
         self.server.forget_rating(pid)
         after = self.server.rating(pid)
-        self.server.push(pid, {"type": "over", "score": score, "reason": reason, "rated": rated, "turns": self.turn,
-                               "bot": self.server.bot_card(self.spec.key), "before": before.summary(), "after": after.summary(),
+        self.server.push(pid, {"type": "over", "score": score, "reason": reason, "rated": rated, "guided": self.guided, "turns": self.turn,
+                               "bot": self.bot_card(), "before": before.summary(), "after": after.summary(),
                                "rematch_next": bool(self.server.rematch(pid)),
                                "board": self.state["board"] if self.state else None})
         self._send(("quit",))
@@ -195,7 +207,7 @@ class Server:
         self.net = Net(net_port, self.monitor)
         self.ratings = load_ratings()
         self.games: Dict[int, Game] = {}
-        self.queue: "OrderedDict[int, dict]" = OrderedDict()  # player id -> {"tutorial": bool, "since": t}
+        self.queue: "OrderedDict[int, dict]" = OrderedDict()  # player id -> {"mode": one of MODES, "since": t}
         self.sockets: Dict[int, set] = {}
         self.last_socket: Dict[int, float] = {}
         self.ip_sockets: Dict[str, int] = {}
@@ -273,9 +285,11 @@ class Server:
         last = results[-1] if results else None
         return last if last and last["pair"] and not last["swapped"] and last["bot"] in BY_KEY else None
 
-    def next_game(self, pid: int, tutorial: bool) -> Tuple[str, dict]:
+    def next_game(self, pid: int, mode: str) -> Tuple[str, dict]:
         """(bot, deal). A rated game opens a pair; the next rated game is its rematch with the decks swapped."""
-        if tutorial:
+        if mode == "guided":  # the script plays the bot; the weakest bot's spec only counts the load
+            return WEAKEST, {"seed": "tutorial", "swapped": False, "pair": False, "guided": True}
+        if mode == "practice":
             return self.force_bot or WEAKEST, {"seed": secrets.token_hex(16), "swapped": False, "pair": False}
         r = self.rematch(pid)
         if r:
@@ -302,14 +316,14 @@ class Server:
             changed = True
         while self.queue:
             pid, entry = next(iter(self.queue.items()))
-            bot, deal = entry.get("next") or self.next_game(pid, entry["tutorial"])
+            bot, deal = entry.get("next") or self.next_game(pid, entry["mode"])
             entry["next"] = (bot, deal)  # the same choice while waiting for room
             spec = BY_KEY[bot]
             if (spec.uses_network and not self.net.ready) or self.monitor.room_for(spec) < 1:
                 break  # first come, first served: nobody jumps ahead
             del self.queue[pid]
             changed = True
-            game = Game(self, self.store.player(pid), bot, rated=not entry["tutorial"], deal=deal)
+            game = Game(self, self.store.player(pid), bot, rated=entry["mode"] == "rated", deal=deal)
             self.games[pid] = game
             self.monitor.game_started(game.id, spec)
         if changed or self.queue:
@@ -320,7 +334,7 @@ class Server:
             self.push(pid, {"type": "queue", "place": i + 1, "of": len(self.queue), **self.status(pid)})
 
     def status(self, pid: Optional[int] = None) -> dict:
-        spec = BY_KEY[self.next_game(pid, False)[0]] if pid is not None else BY_KEY["search100"]
+        spec = BY_KEY[self.next_game(pid, "rated")[0]] if pid is not None else BY_KEY["search100"]
         return {"status": {**self.monitor.status(spec), "queued": len(self.queue), "net": self.net.ready}}
 
     async def housekeeping(self):
@@ -429,14 +443,6 @@ async def api_logout(request):
     return resp
 
 
-async def api_tutorial_done(request):
-    server, player = request.app[S], current(request)
-    if player is None or not _same_site(request):
-        return web.json_response({"error": "Not signed in."}, status=403)
-    server.store.finish_tutorial(player["id"])
-    return web.json_response({"ok": True})
-
-
 async def api_leaderboard(request):
     server = request.app[S]
     bots = [server.bot_card(b.key) for b in ROSTER]
@@ -509,7 +515,8 @@ async def socket(request):
                 continue
             game = server.games.get(pid)
             if kind == "play" and game is None and pid not in server.queue:
-                server.queue[pid] = {"tutorial": bool(m.get("tutorial")), "since": now}
+                mode = m.get("mode") if m.get("mode") in MODES else "practice" if m.get("tutorial") else "rated"
+                server.queue[pid] = {"mode": mode, "since": now}
                 server.admit_soon()
             elif kind == "unqueue":
                 if server.queue.pop(pid, None) is not None:
@@ -585,7 +592,7 @@ def make_app(args) -> web.Application:
     app.on_cleanup.append(stop)
     app.add_routes([
         web.get("/", index), web.get("/api/me", api_me), web.get("/api/alive", api_alive), web.post("/api/register", api_account), web.post("/api/signin", api_account),
-        web.post("/api/logout", api_logout), web.post("/api/tutorial_done", api_tutorial_done),
+        web.post("/api/logout", api_logout),
         web.get("/api/leaderboard", api_leaderboard), web.get("/api/cards", api_cards), web.get("/art/{art}.png", card_art),
         web.get("/ws", socket), web.static("/static", paths.STATIC_DIR), web.static("/sounds", os.path.join(paths.GUI_DIR, "assets", "sounds")), web.static("/fonts", os.path.join(paths.GUI_DIR, "assets", "fonts")),
     ])

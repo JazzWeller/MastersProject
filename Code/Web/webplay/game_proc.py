@@ -54,16 +54,22 @@ def _run(conn) -> None:
     job = msg[1]
     spec = BY_KEY[job["bot"]]
     client = CountingClient(job["port"], job["authkey"]) if spec.uses_network else None
-    # Both games of a pair deal the same two decks from the seed; the rematch swaps them, and the other side starts.
-    rng = random.Random(job["seed"])
-    mine, theirs = random_deck(rng), random_deck(rng)
-    first = rng.choice((PLAYER, BOT))
-    if job.get("swapped"):
-        mine, theirs, first = theirs, mine, PLAYER + BOT - first
-        rng = random.Random(job["seed"] + ":rematch")  # its own shuffles and bot choices
-    game = Game(GameConfig(decks=(Deck(name="Your deck", pods=mine.pods), Deck(name="Bot's deck", pods=theirs.pods)),
-                           seed=rng.randrange(1, 2**31), max_turns=MAX_TURNS, first_player=first))
-    bot = Bot(spec, rng.randrange(2**31), client)
+    guide = None
+    if job.get("guided"):  # the tutorial: set cards, a scripted bot, and only the guided moves allowed
+        from . import guided
+
+        game, bot, guide = guided.new_game(), guided.ScriptedBot(), guided.Guide()
+    else:
+        # Both games of a pair deal the same two decks from the seed; the rematch swaps them, and the other side starts.
+        rng = random.Random(job["seed"])
+        mine, theirs = random_deck(rng), random_deck(rng)
+        first = rng.choice((PLAYER, BOT))
+        if job.get("swapped"):
+            mine, theirs, first = theirs, mine, PLAYER + BOT - first
+            rng = random.Random(job["seed"] + ":rematch")  # its own shuffles and bot choices
+        game = Game(GameConfig(decks=(Deck(name="Your deck", pods=mine.pods), Deck(name="Bot's deck", pods=theirs.pods)),
+                               seed=rng.randrange(1, 2**31), max_turns=MAX_TURNS, first_player=first))
+        bot = Bot(spec, rng.randrange(2**31), client)
     proc = psutil.Process()
 
     def report_loop():
@@ -86,7 +92,10 @@ def _run(conn) -> None:
         moves = boardview.events(game, PLAYER, seen, shown | now)
         seen, shown = len(game.log.events), now
         d = game.pending_decision
-        send("update", {"board": board, "events": moves, "decision": boardview.decision(game, PLAYER), "log": lines,
+        decision = boardview.decision(game, PLAYER)
+        if decision is not None and guide is not None:
+            decision["guide"] = guide.payload(d)
+        send("update", {"board": board, "events": moves, "decision": decision, "log": lines,
                         "bot_thinking": not game.is_over and d is not None and d.player == BOT,
                         "turn": game.turn_number})
 
@@ -105,14 +114,20 @@ def _run(conn) -> None:
         if did != len(game.choice_record):
             continue  # a late or repeated click: that decision is already answered
         try:
+            d = game.pending_decision
+            if guide is not None and (not isinstance(picks, list) or not set(picks) <= set(guide.allowed(d))):
+                raise ValueError("follow the guide")
             choice = boardview.decode(game, picks)
             game.submit(choice)
         except ValueError as e:
             send("bad", str(e))
             continue
+        if guide is not None:
+            guide.record(d, picks)
         update()
     from gui.history import encode_record
 
     winner = game.result.get("winner")
     send("over", {"score": 0.5 if winner is None else float(winner == PLAYER), "reason": game.result.get("reason", ""),
-                  "turns": game.turn_number, "keys": [game.players[PLAYER].keys, game.players[BOT].keys], "record": encode_record(game.config, game.choice_record)})
+                  "turns": game.turn_number, "keys": [game.players[PLAYER].keys, game.players[BOT].keys],
+                  "record": None if guide else encode_record(game.config, game.choice_record)})

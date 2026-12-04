@@ -47,6 +47,16 @@ const Table = (() => {
 
   // ---------------------------------------------------------------- where things are (stage units; cards by their centre)
   function geometry() {
+    const g = baseGeometry();
+    if (!game || !game.guided) return g;
+    if (!g.tall) { g.coach = g.peek; delete g.peek; return g; } // the guide takes the card preview's place
+    const dy = 250, down = (r) => { r[1] += dy; }; // a phone: the guide goes on top, everything else moves down
+    for (const side of ["opp", "me"]) { down(g.lanes[side].cr); down(g.lanes[side].art); down(g.hud[side]); down(g.hand[side]); Object.values(g.piles[side]).forEach((p) => { p.y += dy; }); }
+    [g.prompt, g.bar, g.menu].forEach(down);
+    g.H += dy; g.coach = [8, 8, g.W - 16, dy - 16];
+    return g;
+  }
+  function baseGeometry() {
     const iw = innerWidth, ih = innerHeight;
     if (iw < 900 && ih > iw) {
       const W = 760, k = iw / W, H = Math.max(1400, ih / k), x = 8, w = W - 16, free = H - 1400;
@@ -268,7 +278,7 @@ const Table = (() => {
     const b = game.board, p = b.players[side], r = refs[side], mine = side === "me", on = b.turn > 0 && b.my_turn === mine && !b.over, h = on && p.house;
     r.hud.classList.toggle("on", on);
     r.dot.style.background = h ? HOUSE[h] : "#4a4360";
-    r.name.textContent = (mine ? "You" : `${game.bot.name} (Elo ${game.bot.elo})`) + (h ? " · " + h : "");
+    r.name.textContent = (mine ? "You" : game.bot.name + (game.bot.elo == null ? "" : ` (Elo ${game.bot.elo})`)) + (h ? " · " + h : "");
     r.first.classList.toggle("hidden", !(b.turn <= 2 && b.first === mine));
     r.aem.textContent = shown[side].aember;
     r.keys.forEach((k, i) => { const f = i < shown[side].keys; k.classList.toggle("f", f); k.title = f ? (p.forge_turns[i] ? `Forged on turn ${p.forge_turns[i]}` : "Forged") : "Not forged yet"; });
@@ -304,12 +314,14 @@ const Table = (() => {
     refs.veil = el("div", { class: "veil hidden" });
     refs.ask = el("div", { class: "ask hidden" });
     refs.ghosts = el("div", {});
+    refs.coach = G.coach ? el("div", { class: "coach", style: box(G.coach), role: "status", "aria-live": "polite" }) : null;
     refs.speed = btn(speedName(), nextSpeed, "tiny", { title: "Press 1, 2 or 3 for half, normal or double speed" });
     refs.mute = btn(muted ? "Sound off" : "Sound on", toggleMute, "tiny", { title: "Press M" });
     const menu = el("div", { class: "menu", style: box(G.menu) }, refs.speed, refs.mute, btn("Decks", decksModal, "tiny"), btn("Help", helpModal, "tiny"), G.tall ? btn("Log", logModal, "tiny") : null, (refs.leave = btn("Leave", leaveModal, "tiny")));
-    const kids = [...lanes, ...["opp", "me"].flatMap((s) => [...PILES.map((k) => buildPile(s, k)), buildHud(s)]), refs.prompt, refs.bar, menu];
+    const kids = [...lanes, ...["opp", "me"].flatMap((s) => [...PILES.map((k) => buildPile(s, k)), buildHud(s)]), refs.prompt, refs.bar, menu, refs.coach];
+    refs.peek = null;
     if (!G.tall) {
-      refs.peek = el("div", { id: "peek", style: box(G.peek) }, el("p", { class: "dim small" }, "Point at a card to see it here. Right-click a card to enlarge it."));
+      if (G.peek) refs.peek = el("div", { id: "peek", style: box(G.peek) }, el("p", { class: "dim small" }, "Point at a card to see it here. Right-click a card to enlarge it."));
       refs.log = el("div", { id: "log", role: "log", style: box(G.log) });
       kids.push(refs.peek, refs.log);
     }
@@ -651,7 +663,28 @@ const Table = (() => {
       if (n >= 0 && multi) { if (!m) t.lift.append((m = el("span", { class: "pick" }))); m.textContent = n + 1; } else if (m) m.remove();
     }
     refs.leave.classList.toggle("hidden", Boolean(b.over));
-    prompt(d); writeLog();
+    prompt(d); coach(d); writeLog();
+  }
+  // The tutorial's guide: the step's pages one at a time, then what to do. Its moves light up only on the last page.
+  function coach(d) {
+    const e = refs.coach, g = d && d.guide, b = game.board;
+    if (!e) return;
+    const shown = g || game.lastGuide, head = el("div", { class: "small dim" }, shown ? `Tutorial · step ${shown.step} of ${shown.of}` : "Tutorial");
+    if (b.over) { e.replaceChildren(head, el("div", { class: "txt" }, "The game is over.")); return; }
+    if (!g) { // the opponent's turn, or our own move still moving
+      e.replaceChildren(head, el("div", { class: "txt dim" }, b.my_turn && shown ? el("span", { html: shown.pages[shown.pages.length - 1] }) : "Your opponent's turn. Watch what they do."));
+      return;
+    }
+    const n = g.pages.length, at = Math.min(guidePage, n - 1), last = at === n - 1;
+    const turn = (by) => { guidePage = at + by; ui(); };
+    e.replaceChildren(...[head, el("div", { class: "txt", html: g.pages[at] }), last ? el("div", { class: "task" }, g.task) : null,
+      el("div", { class: "row" }, at > 0 ? btn("Back", () => turn(-1), "tiny") : null, last ? null : btn(`Next (${at + 1} of ${n})`, () => turn(1), "primary"),
+        last && n > 1 ? el("span", { class: "small dim" }, "Only this move lights up.") : null)].filter(Boolean));
+  }
+  function nextPage() {
+    const d = game && !busy ? game.decision : null;
+    if (!d || !d.guide || guideReady(d)) return false;
+    guidePage++; ui(); return true;
   }
   function prompt(d) {
     const b = game.board, r = refs;
@@ -667,25 +700,27 @@ const Table = (() => {
       return;
     }
     const multi = multiPick(d);
-    let q = { CHOOSE_ACTION: d.options.length === 1 ? "Nothing left to do. End your turn." : "Your turn: click a glowing card", CHOOSE_HOUSE: "Choose your house for this turn", MULLIGAN: "Keep this hand, or draw a new one?", TAKE_ARCHIVE: "Take your archived cards into your hand?", CHOOSE_FLANK: `Choose which end of your line ${(toks.get(game.lastCard) || {}).name || "it"} joins` }[d.kind] || d.prompt;
+    let q = d.guide ? (guideReady(d) ? d.guide.task : `Read the guide ${G.tall ? "above" : "on the right"}, then click Next`) : { CHOOSE_ACTION: d.options.length === 1 ? "Nothing left to do. End your turn." : "Your turn: click a glowing card", CHOOSE_HOUSE: "Choose your house for this turn", MULLIGAN: "Keep this hand, or draw a new one?", TAKE_ARCHIVE: "Take your archived cards into your hand?", CHOOSE_FLANK: `Choose which end of your line ${(toks.get(game.lastCard) || {}).name || "it"} joins` }[d.kind] || d.prompt;
     if (d.source && !q.includes(d.source)) q = `${d.source}: ${q}`;
     if (multi) q += ` (${picks.length} of ${d.ordered ? d.options.length : d.max} chosen)`;
     r.prompt.replaceChildren(left, el("span", { class: "q" }, q));
-    const hint = !game.rated && window.COACH[d.kind];
+    const hint = !game.rated && !game.guided && window.COACH[d.kind];
     r.bar.append(el("span", { class: "hint" + (hint ? " coach" : " dim") }, hint ? "Hint: " + hint : G.tall ? "" : "Right-click a card to enlarge it"));
-    const loose = d.options.map((o, i) => ({ ...o, i })).filter((o) => d.ordered || o.iid == null || !onBoard(o.iid));
+    const loose = d.options.map((o, i) => ({ ...o, i })).filter((o) => live(d, o.i) && (d.ordered || o.iid == null || !onBoard(o.iid)));
     const asCards = loose.length > 0 && loose.every((o) => o.name) && !d.ordered && new Set(loose.map((o) => o.iid)).size === loose.length;
     const flank = d.kind === "CHOOSE_FLANK" && loose.length > 0 && loose.every((o) => /left|right/i.test(o.label));
     if (asCards) r.bar.append(btn(`Show ${loose.length} card${loose.length === 1 ? "" : "s"}`, () => cardChoice(loose), "primary"));
     else if (flank) ghosts(loose);
     else {
-      const rows = loose.filter((o) => !o.end);
+      // The tutorial shows the other houses (and the mulligan) too, greyed out: the choice is the lesson.
+      const greyed = d.guide && guideReady(d) && (d.kind === "CHOOSE_HOUSE" || d.kind === "MULLIGAN");
+      const rows = (greyed ? d.options.map((o, i) => ({ ...o, i })) : loose).filter((o) => !o.end);
       if (rows.length) ask(d, rows, q);
       for (const o of loose.filter((x) => x.end)) r.bar.append(btn(armed === o.i ? "Click again to end turn" : o.label, () => choose(o.i), armed === o.i ? "danger" : "primary"));
     }
     if (multi && picks.length) r.bar.append(btn("Undo", () => { picks.pop(); ui(); }));
     if (multi && !d.ordered) r.bar.append(btn(picks.length || d.min ? "Confirm" : "Choose none", () => submit(picks), "primary", { disabled: picks.length < d.min }));
-    else if (d.multi && !d.ordered && d.min === 0) r.bar.append(btn("Choose none", () => submit([])));
+    else if (d.multi && !d.ordered && d.min === 0 && !d.guide) r.bar.append(btn("Choose none", () => submit([])));
     if (asCards && game.shownFor !== d.id) { game.shownFor = d.id; setTimeout(() => { if (game && game.decision === d) cardChoice(loose); }, 60); }
   }
   function ask(d, rows, q) {
@@ -696,7 +731,7 @@ const Table = (() => {
     const archive = d.kind === "TAKE_ARCHIVE" ? el("div", { class: "mini" }, game.board.players.me.archive.map((c) => el("img", { src: art(c.name), alt: c.name, title: c.name, onmouseenter: () => peek(c.name), onclick: () => zoom(c.name) }))) : null;
     e.replaceChildren(el("div", { class: "askq" }, q), d.note ? el("div", { class: "dim small", style: "text-align:center;margin:-4px 0 8px" }, d.note) : "", archive || "", el("div", { class: big || d.kind === "YES_NO" || d.kind === "TAKE_ARCHIVE" ? "pair" : "rows" }, rows.map((o) => {
       const n = picks.indexOf(o.i);
-      return el("button", { class: (n >= 0 || (big && o.label.startsWith("Keep")) ? "primary " : "") + (o.house ? "hs" : ""), style: o.house ? "border-color:" + HOUSE[o.house] : "", onclick: () => choose(o.i), onmouseenter: () => o.house && light(o.house, true), onmouseleave: () => o.house && light(o.house, false) },
+      return el("button", { class: (n >= 0 || (big && o.label.startsWith("Keep")) ? "primary " : "") + (o.house ? "hs" : ""), style: o.house ? "border-color:" + HOUSE[o.house] : "", disabled: !live(d, o.i), onclick: () => choose(o.i), onmouseenter: () => o.house && light(o.house, true), onmouseleave: () => o.house && light(o.house, false) },
         o.house ? el("i", { class: "dot", style: "background:" + HOUSE[o.house] }) : null, el("b", {}, (d.ordered && n >= 0 ? n + 1 + ". " : "") + o.label), o.detail ? el("span", { class: "dim small" }, o.detail) : null);
     })));
     refs.veil.classList.toggle("hidden", !big);
@@ -717,6 +752,7 @@ const Table = (() => {
     if (page !== "game" || !game || /INPUT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === " " && busy) { e.preventDefault(); skip(); return; }
     if ($("modal").childElementCount) return;
+    if ((e.key === "Enter" || e.key === "ArrowRight") && !/BUTTON/.test(e.target.tagName) && nextPage()) { e.preventDefault(); return; }
     if ("123".includes(e.key)) setSpeed([0.5, 1, 2][e.key - 1]);
     else if (e.key === "m" || e.key === "M") toggleMute();
     else if (e.key === "d" || e.key === "D") decksModal();

@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id), app = $("app");
 const HOUSE = { Brobnar: "#d9622b", Dis: "#d0246e", Logos: "#2f9bd6", Mars: "#c0392b", Sanctum: "#d4af37", Shadows: "#4e9c6b", Untamed: "#5b8c3a" };
 let CARDS = {}, me = null, status = {}, ws = null, game = null, queue = null, page = "", picks = [], armed = null;
 let pending = [], pumping = false, closedByUs = false, lastPick = "", reconnectDelay = 800, away = null, lostSince = 0;
+let guidePage = 0, guideSeen = {}; // the tutorial: which page of the guide is showing, and the steps already read
 
 // ---------------------------------------------------------------- helpers
 function el(tag, attrs, ...kids) {
@@ -66,7 +67,7 @@ function welcome() {
     try {
       const r = await api("/api/register", { name: name.value, level });
       me = r.me; page = level === "beginner" ? "tutorial" : "lobby"; connect();
-      if (level === "beginner") tutorial(0); else lobby();
+      if (level === "beginner") tutorial(); else lobby();
     } catch (e) { err.textContent = e.message; }
   };
   const oldName = el("input", { maxlength: 20, placeholder: "Your name", "aria-label": "Your name from last time" }), err2 = el("div", { class: "err", role: "alert" });
@@ -93,9 +94,9 @@ function lobby() {
     el("div", { class: "box" }, el("h2", {}, me.rematch ? "Play your rematch" : "Play a rated game"),
       el("p", {}, me.rematch ? `Against ${me.rematch.name} again, with the two decks from your last game swapped. Over the pair, the luck of the decks cancels out.`
         : "You and the bot each get a random deck. Then comes a rematch with the decks swapped, so the luck of the decks cancels out. The site picks the bot that will teach it the most about your Elo."),
-      el("div", { class: "row" }, btn(me.rematch ? "Play the rematch" : "Play", () => play(false), "primary"), el("span", { class: "dim small", id: "load" }, loadText(status))),
+      el("div", { class: "row" }, btn(me.rematch ? "Play the rematch" : "Play", () => play("rated"), "primary"), el("span", { class: "dim small", id: "load" }, loadText(status))),
       el("p", { class: "small dim" }, "From turn 4 on, leaving counts as a loss. So does not moving for 5 minutes.")),
-    el("div", { class: "box" }, el("h3", {}, "Learn"), el("div", { class: "row" }, btn("Tutorial", () => tutorial(0)), btn("Practice game (not rated)", () => play(true)), btn("Leaderboard", leaderboard))),
+    el("div", { class: "box" }, el("h3", {}, "Learn"), el("div", { class: "row" }, btn("Tutorial", tutorial), btn("Practice game (not rated)", () => play("practice")), btn("Leaderboard", leaderboard))),
     recent.length ? el("div", { class: "box" }, el("h3", {}, "Your last games"), el("table", {}, recent.map((g) => el("tr", {},
       el("td", { class: g.score === 1 ? "win" : g.score === 0 ? "loss" : "dim" }, g.score === 1 ? "Win" : g.score === 0 ? "Loss" : g.score === 0.5 ? "Draw" : "No result"),
       el("td", {}, g.bot ? `${g.bot.name} (${g.bot.elo})` : "?"), el("td", { class: "dim" }, g.rated ? "rated" : "not rated"), el("td", { class: "n dim" }, g.turns + " turns"))))) : null));
@@ -124,34 +125,17 @@ function queuePage() {
     btn("Leave the line", () => send({ type: "unqueue" })))));
 }
 
-function tutorial(i) {
+function tutorial() {
   page = "tutorial"; closeModal();
-  const L = window.LESSONS[i], last = i === window.LESSONS.length - 1;
-  const fb = el("p", { class: "small", role: "status" });
-  const next = btn(last ? "Finish" : "Next", async () => {
-    if (!last) return tutorial(i + 1);
-    try { await api("/api/tutorial_done", {}); me.tutorial_done = true; } catch (e) { /* not important */ }
-    tutorialEnd();
-  }, "primary", { disabled: true });
-  const answers = el("div", {}, L.a.map((t, k) => btn(t, (e) => {
-    e.currentTarget.classList.add(k === L.ok ? "right" : "wrong");
-    fb.textContent = k === L.ok ? "Right! " + L.why : "Not quite. Try again.";
-    if (k === L.ok) next.disabled = false;
-  })));
   show(el("div", { class: "page" }, header(btn("Skip the tutorial", lobby, "link")),
-    el("div", { class: "meter" }, el("i", { style: `width:${(100 * (i + 1)) / window.LESSONS.length}%` })), el("p", { class: "small dim" }, `Lesson ${i + 1} of ${window.LESSONS.length}`),
-    el("div", { class: "box" }, el("h2", {}, L.title), el("div", { class: L.card ? "lesson" : "" }, el("div", { html: L.html }),
-      L.card ? el("div", { class: "pic" }, el("button", { class: "card", onclick: () => zoom(L.card), "aria-label": "Look at " + L.card }, el("img", { src: art(L.card), alt: L.card })), el("span", { class: "small dim" }, "Click to enlarge")) : null),
-      el("div", { class: "quiz" }, el("b", {}, L.q), answers, fb)),
-    el("div", { class: "row" }, i ? btn("Back", () => tutorial(i - 1)) : null, next)));
+    el("div", { class: "box" }, el("h2", {}, "Learn by playing"),
+      el("p", {}, "The tutorial is a short game against a bot, with set cards. A guide on the table explains each step and tells you what to click, and you'll win by forging your third key."),
+      el("p", {}, "It takes about 10 minutes and doesn't count for your Elo."),
+      el("div", { class: "row" }, btn("Start the tutorial", () => play("guided"), "primary"), btn("Skip it", lobby)))));
   window.scrollTo(0, 0);
 }
-function tutorialEnd() {
-  show(el("div", { class: "page" }, header(), el("div", { class: "box" }, el("h2", {}, "You know the rules!"), el("p", {}, "Try a practice game next. It's against our weakest bot, with hints, and it doesn't count."),
-    el("div", { class: "row" }, btn("Practice game", () => play(true), "primary"), btn("Go to the main page", lobby)))));
-}
 
-function play(tut) { queue = null; game = null; pending = []; queuePage(); send({ type: "play", tutorial: tut }); }
+function play(mode) { queue = null; game = null; pending = []; queuePage(); send({ type: "play", mode }); }
 
 // ---------------------------------------------------------------- connection
 function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); else toast("Not connected. Trying again..."); }
@@ -192,7 +176,10 @@ async function pump() {
     if (m.type === "game") {
       const prev = game && game.id === m.id && m.log_from > 0 ? game.board : null;
       if (!game || game.id !== m.id || m.log_from === 0) { game = { id: m.id, log: [], decks: null }; lastPick = ""; if (!prev) Table.forget(); }
-      Object.assign(game, { bot: m.bot, rated: m.rated, thinking: m.thinking, decision: m.decision });
+      if (game.id !== guideSeen.game) guideSeen = { game: game.id };
+      Object.assign(game, { bot: m.bot, rated: m.rated, guided: m.guided, thinking: m.thinking, decision: m.decision });
+      const g = m.decision && m.decision.guide;
+      if (g) { guidePage = guideSeen[g.key] ? g.pages.length - 1 : 0; guideSeen[g.key] = true; game.lastGuide = g; }
       if (m.board) game.board = m.board;
       if (m.decks) game.decks = m.decks;
       game.log = game.log.slice(0, m.log_from).concat(m.log);
@@ -213,6 +200,7 @@ async function pump() {
 
 function gameOver(m) {
   me = { ...me, rating: m.after };
+  if (m.guided) return tutorialOver(m);
   const won = m.score === 1, title = m.score === null ? "No result" : won ? "You win!" : m.score === 0 ? "You lose" : "It's a draw";
   const reason = { "3 keys": won ? "You forged 3 keys." : "Your opponent forged 3 keys.", left: "You left the game.", idle: "You didn't move for 5 minutes.", "turn limit": "The game reached 200 turns.", crash: "Something broke on our side. Sorry! This game doesn't count." }[m.reason] || "";
   const d = m.after.elo - m.before.elo, change = d === 0 ? "Your Elo stayed the same." : `Your Elo went ${d > 0 ? "up" : "down"} by ${Math.abs(d)}.`;
@@ -220,11 +208,26 @@ function gameOver(m) {
   const next = m.rematch_next ? el("p", {}, `Next comes the rematch: ${m.bot.name} again, with the decks swapped.`) : null;
   openModal(el("div", { class: "box" }, el("h2", {}, title), el("p", {}, reason), el("p", {}, `Your opponent was ${m.bot.name} (Elo ${m.bot.elo}). It ${m.bot.blurb.startsWith("a ") ? "is " : ""}${m.bot.blurb}.`),
     m.rated ? el("div", {}, ratingBox(m.after), el("p", {}, change)) : el("p", { class: "dim" }, "This game didn't change your Elo."), next,
-    el("div", { class: "row" }, btn(m.rematch_next ? "Play the rematch" : "Play a rated game", () => { closeModal(); play(false); }, "primary"), btn("Look at the board", closeModal), btn("Main page", toLobby))), false);
+    el("div", { class: "row" }, btn(m.rematch_next ? "Play the rematch" : "Play a rated game", () => { closeModal(); play("rated"); }, "primary"), btn("Look at the board", closeModal), btn("Main page", toLobby))), false);
+}
+
+function tutorialOver(m) {
+  const won = m.score === 1, toLobby = () => { closeModal(); page = "lobby"; send({ type: "lobby" }); };
+  if (won) me = { ...me, tutorial_done: true };
+  openModal(el("div", { class: "box" }, el("h2", {}, won ? "You won your first game!" : "Tutorial stopped"),
+    won ? el("div", { html: `<p>You forged 3 keys. Now you know the heart of KeyForge:</p><ul><li>Choose a house each turn, and play and use only that house.</li>
+      <li>Reap to collect Æmber, and fight when it destroys something dangerous.</li><li>Keys are forged by themselves at the start of your turn, once you have 6 Æmber.</li>
+      <li>When your opponent reaches 6, take some away before your turn ends.</li></ul><p>Next, try a practice game against our weakest bot, with hints. It doesn't count for your Elo.</p>` })
+      : el("p", {}, "You can start the tutorial again from the main page."),
+    el("div", { class: "row" }, won ? btn("Practice game", () => { closeModal(); play("practice"); }, "primary") : btn("Start again", () => { closeModal(); play("guided"); }, "primary"),
+      btn("Play a rated game", () => { closeModal(); play("rated"); }), btn("Main page", toLobby))), false);
 }
 
 // ---------------------------------------------------------------- the board
-function optsFor(iid) { const d = game.decision; return d ? d.options.map((o, i) => ({ ...o, i })).filter((o) => o.iid === iid) : []; }
+// The tutorial allows only the move its guide asks for, and only once the guide's last page is showing.
+const guideReady = (d) => !d || !d.guide || guidePage >= d.guide.pages.length - 1;
+const live = (d, i) => !d || !d.guide || (guideReady(d) && d.guide.allow.includes(i));
+function optsFor(iid) { const d = game.decision; return d ? d.options.map((o, i) => ({ ...o, i })).filter((o) => o.iid === iid && live(d, o.i)) : []; }
 function onBoard(iid) {
   const p = game.board.players, has = (l) => (l || []).some((c) => c.iid === iid);
   return has(p.me.hand) || ["me", "opp"].some((s) => has(p[s].creatures) || has(p[s].artifacts)) || Boolean(game.board.upgrades[iid]);
@@ -234,7 +237,7 @@ function choose(i) {
   const d = game.decision;
   if (!d || lastPick === game.id + ":" + d.id) return;
   if (d.options[i].iid != null) game.lastCard = d.options[i].iid;
-  if (d.options[i].end && d.options.length > 1 && armed !== i) { armed = i; render(); return; }
+  if (d.options[i].end && d.options.filter((o, j) => live(d, j)).length > 1 && armed !== i) { armed = i; render(); return; }
   armed = null;
   if (!multiPick(d)) return submit([i]);
   const at = picks.indexOf(i), most = d.ordered ? d.options.length : d.max;
@@ -285,7 +288,8 @@ const render = () => Table.ui();
 function helpModal() { openModal(el("div", { class: "box" }, el("h2", {}, "How to play"), window.LESSONS.map((l) => el("details", {}, el("summary", {}, l.title), el("div", { html: l.html }))), btn("Close", closeModal))); }
 function leaveModal() {
   const counts = game.rated && game.board.turn >= 4;
-  openModal(el("div", { class: "box" }, el("h3", {}, "Leave this game?"), el("p", {}, counts ? "This counts as a loss." : "This won't change your Elo."), el("div", { class: "row" }, btn("Leave", () => { closeModal(); send({ type: "leave" }); }, "danger"), btn("Keep playing", closeModal))));
+  openModal(el("div", { class: "box" }, el("h3", {}, game.guided ? "Leave the tutorial?" : "Leave this game?"),
+    el("p", {}, counts ? "This counts as a loss." : game.guided ? "You can start it again from the main page." : "This won't change your Elo."), el("div", { class: "row" }, btn("Leave", () => { closeModal(); send({ type: "leave" }); }, "danger"), btn("Keep playing", closeModal))));
 }
 
 (async function start() {

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from webplay import boardview, paths  # noqa: E402,F401
+from webplay import boardview, guided, paths  # noqa: E402,F401
 from webplay.load import LoadMonitor  # noqa: E402
 from webplay.rating import GRID, Rating, win_chance  # noqa: E402
 from webplay.roster import BY_KEY, ROSTER, load_ratings  # noqa: E402
@@ -96,6 +96,48 @@ class Hidden(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(paths.PROJECT_DIR, boardview.art_path(c["art"]))))
         for bad in ("..", "../server", "c999", ""):
             self.assertIsNone(boardview.art_path(bad))
+
+
+class Tutorial(unittest.TestCase):
+    """The guided game (webplay/guided.py) must play out exactly as its script says."""
+
+    def play(self, picks_for=None):
+        g, bot, guide = guided.new_game(), guided.ScriptedBot(), guided.Guide()
+        seen = []
+        while not g.is_over:
+            d = g.pending_decision
+            if d.player == guided.BOT:
+                g.submit(bot.choose(g, guided.BOT))
+                continue
+            sent = boardview.decision(g, guided.PLAYER)
+            sent["guide"] = guide.payload(d)
+            json.dumps(sent)
+            seen.append(sent)
+            pick = (picks_for or (lambda s: s["guide"]["allow"][:1]))(sent)
+            g.submit(boardview.decode(g, pick))
+            guide.record(d, pick)
+        return g, bot, guide, seen
+
+    def test_the_script_wins_on_turn_10(self):
+        g, bot, guide, seen = self.play()
+        self.assertEqual(g.result, {"winner": guided.PLAYER, "turns": 10, "reason": "3 keys"})
+        self.assertTrue(guide.done)
+        self.assertEqual(bot.i, len(guided.BOT_SCRIPT))
+        self.assertEqual(g.players[guided.BOT].keys, 0)
+        for s in seen:  # every step allows something, and the flank is the player's choice
+            self.assertTrue(s["guide"]["allow"])
+            if s["kind"] == "CHOOSE_FLANK":
+                self.assertEqual(len(s["guide"]["allow"]), 2)
+
+    def test_either_flank_and_any_order_within_a_step(self):
+        g, *_ = self.play(lambda s: s["guide"]["allow"][-1:])
+        self.assertEqual(g.result["winner"], guided.PLAYER)
+
+    def test_only_the_guided_move_is_allowed(self):
+        g, guide = guided.new_game(), guided.Guide()
+        d = g.pending_decision
+        self.assertEqual(d.kind.name, "MULLIGAN")
+        self.assertEqual([d.options[i] for i in guide.allowed(d)], [False])  # keep, never a mulligan
 
 
 class Ratings(unittest.TestCase):
