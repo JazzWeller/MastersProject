@@ -379,7 +379,7 @@ def _signed_in(request, server, player, token):
 
 async def api_me(request):
     server, player = request.app[S], current(request)
-    return web.json_response({"me": server.profile(player) if player else None, **server.status()})
+    return web.json_response({"me": server.profile(player) if player else None, "away": request.app["away"], **server.status()})
 
 
 async def api_account(request):
@@ -555,7 +555,16 @@ def make_app(args) -> web.Application:
                 await _quiet(ws.close())
         server.executor.shutdown(wait=False, cancel_futures=True)
 
+    async def moving(app):
+        # Stopping (a restart gives -Public a new link): send open pages to the fixed page, which finds the new one.
+        if app["away"]:
+            for pid in list(app[S].sockets):
+                app[S].push(pid, {"type": "moved", "url": app["away"]})
+            await asyncio.sleep(0.3)  # let the messages leave before the sockets close
+
+    app["away"] = args.away_url
     app.on_startup.append(start)
+    app.on_shutdown.append(moving)
     app.on_cleanup.append(stop)
     app.add_routes([
         web.get("/", index), web.get("/api/me", api_me), web.get("/api/alive", api_alive), web.post("/api/register", api_account), web.post("/api/signin", api_account),
@@ -573,6 +582,7 @@ def main():
     ap.add_argument("--net-port", type=int, default=6160)
     ap.add_argument("--target", type=float, default=60.0, help="highest load (%%) to fill this PC to")
     ap.add_argument("--db", default=None)
+    ap.add_argument("--away-url", default=None, help="where open pages go when the site stops or can't be reached (the fixed GitHub page)")
     ap.add_argument("--force-bot", choices=list(BY_KEY), help="load tests only: everyone meets this bot")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%I:%M:%S %p")

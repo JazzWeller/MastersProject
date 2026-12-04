@@ -16,6 +16,12 @@ github.com/JazzWeller/keyforge) and pushes it. The page checks that the game ans
 player there. On Ctrl+C it marks the game offline. If the PC crashes instead, the page still says the game can't be
 reached. GitHub takes about a minute to update the page after each start or stop.
 
+**Restarting keeps players.** With `-Public` the server gets `--away-url` (the GitHub page). When it stops, every open
+page is sent there (a `moved` message); if the server dies without saying so, an open page goes there after about 15
+seconds without a connection. The GitHub page keeps checking every 10 seconds and forwards to the new link once it's
+up, so a restart is Ctrl+C, then start again: nobody needs the new address. A game in progress still ends unrated.
+An old Cloudflare link typed in by hand can't redirect (its tunnel is gone), so tell players to use the GitHub address.
+
 Ctrl+C stops it. It needs Python 3.12 on Windows with `aiohttp`, `psutil` and `numpy`, and WSL's `~/torchenv` (as `play_best.ps1` does).
 
 ## What players see

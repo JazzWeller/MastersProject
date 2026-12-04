@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id), app = $("app");
 const HOUSE = { Brobnar: "#d9622b", Dis: "#d0246e", Logos: "#2f9bd6", Mars: "#c0392b", Sanctum: "#d4af37", Shadows: "#4e9c6b", Untamed: "#5b8c3a" };
 let CARDS = {}, me = null, status = {}, ws = null, game = null, queue = null, page = "", picks = [], armed = null;
-let pending = [], pumping = false, closedByUs = false, lastPick = "", reconnectDelay = 800;
+let pending = [], pumping = false, closedByUs = false, lastPick = "", reconnectDelay = 800, away = null, lostSince = 0;
 
 // ---------------------------------------------------------------- helpers
 function el(tag, attrs, ...kids) {
@@ -157,9 +157,19 @@ function connect() {
   closedByUs = false;
   if (ws) { ws.onclose = null; ws.onmessage = null; ws.close(); }
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
-  ws.onopen = () => { reconnectDelay = 800; };
+  ws.onopen = () => { reconnectDelay = 800; lostSince = 0; };
   ws.onmessage = (e) => handle(JSON.parse(e.data));
-  ws.onclose = () => { if (!closedByUs && me) { toast("Connection lost. Reconnecting..."); setTimeout(connect, reconnectDelay); reconnectDelay = Math.min(10000, reconnectDelay * 2); } };
+  ws.onclose = () => {
+    if (closedByUs || !me) return;
+    lostSince = lostSince || Date.now();
+    if (away && Date.now() - lostSince > 15000) { goAway(); return; } // the site restarted at a new address: the fixed page knows it
+    toast("Connection lost. Reconnecting..."); setTimeout(connect, reconnectDelay); reconnectDelay = Math.min(10000, reconnectDelay * 2);
+  };
+}
+function goAway() {
+  closedByUs = true;
+  show(el("div", { class: "page" }, el("h2", {}, "The site is restarting"), el("p", {}, "Taking you to its new address...")));
+  setTimeout(() => location.replace(away), 600);
 }
 function handle(m) {
   if (m.status) { status = m.status; const l = $("load"); if (l) l.textContent = loadText(status); }
@@ -168,6 +178,7 @@ function handle(m) {
     if (["", "lobby", "queue"].includes(page) || (page === "game" && !$("modal").childElementCount)) lobby();
   } else if (m.type === "queue") { queue = m; if (page === "queue" || page === "") queuePage(); }
   else if (m.type === "notice") toast(m.text);
+  else if (m.type === "moved") { away = m.url; goAway(); }
   else if (m.type === "game" || m.type === "over") { pending.push(m); pump(); }
 }
 // Updates are shown one at a time: each waits until the one before has finished moving.
@@ -278,7 +289,7 @@ function leaveModal() {
   try {
     CARDS = await api("/api/cards");
     const r = await api("/api/me");
-    me = r.me; status = r.status;
+    me = r.me; status = r.status; away = r.away || null;
     if (me) connect(); else welcome();
   } catch (e) { show(el("div", { class: "page" }, el("h2", {}, "The site isn't answering"), el("p", {}, "Please try again in a minute."))); }
 })();

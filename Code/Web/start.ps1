@@ -74,7 +74,8 @@ try {
         Write-Host "If Windows asks, allow Python on private networks."
     }
     Push-Location $PSScriptRoot
-    try { & python -u server.py --host $hostAddr --port $Port --target $Target } finally { Pop-Location }
+    $extra = if ($Public) { @("--away-url", $PageUrl) } else { @() }  # open pages go to the GitHub page when the site stops
+    try { & python -u server.py --host $hostAddr --port $Port --target $Target @extra } finally { Pop-Location }
 }
 finally {
     if ($tunnel -and -not $tunnel.HasExited) { Stop-Process -Id $tunnel.Id -Force -ErrorAction SilentlyContinue }
