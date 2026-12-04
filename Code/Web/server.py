@@ -8,6 +8,7 @@ import json
 import logging
 import multiprocessing as mp
 import os
+import re
 import secrets
 import subprocess
 import time
@@ -439,7 +440,15 @@ async def card_art(request):
 
 
 async def index(_request):
-    return web.FileResponse(os.path.join(paths.STATIC_DIR, "index.html"), headers={"Cache-Control": "no-cache"})
+    """The page, with each file's version in its address, so a browser never runs an old copy it kept."""
+    with open(os.path.join(paths.STATIC_DIR, "index.html"), encoding="utf-8") as f:
+        page = f.read()
+
+    def versioned(m):
+        return f"{m.group(0)}?v={os.stat(os.path.join(paths.STATIC_DIR, m.group(1))).st_mtime_ns:x}"
+
+    page = re.sub(r"/static/([\w.]+)", versioned, page)
+    return web.Response(text=page, content_type="text/html", headers={"Cache-Control": "no-cache"})
 
 
 async def socket(request):
@@ -506,6 +515,8 @@ async def headers(request, handler):
     if not isinstance(resp, web.WebSocketResponse):
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("X-Frame-Options", "DENY")
+        if request.path.startswith("/static/"):
+            resp.headers["Cache-Control"] = "no-cache"  # keep a copy, but ask whether it is still current
         resp.headers.setdefault("Referrer-Policy", "no-referrer")
         resp.headers.setdefault("Content-Security-Policy",
                                 "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'")
