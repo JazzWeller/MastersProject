@@ -2,23 +2,54 @@
 #
 #   powershell -ExecutionPolicy Bypass -File start.ps1            # only this PC can open it
 #   powershell -ExecutionPolicy Bypass -File start.ps1 -Lan       # people on your Wi-Fi/network too
-#   powershell -ExecutionPolicy Bypass -File start.ps1 -Public    # anyone with the link (needs cloudflared)
+#   powershell -ExecutionPolicy Bypass -File start.ps1 -Public    # anyone, at https://jazzweller.github.io/keyforge/
 #   ... -Target 50                                                # fill the PC to 50% instead of 60%
+#
+# -Public opens a free Cloudflare link to this PC (it changes every time) and puts it in the GitHub page
+# (the -Page folder, a clone of github.com/JazzWeller/keyforge), which sends players on to it.
 #
 # Ctrl+C stops everything.
 
-param([switch]$Lan, [switch]$Public, [int]$Port = 8080, [double]$Target = 60)
+param([switch]$Lan, [switch]$Public, [int]$Port = 8080, [double]$Target = 60,
+      [string]$Page = (Join-Path $env:USERPROFILE "Documents\keyforge-page"),
+      [string]$PageUrl = "https://jazzweller.github.io/keyforge/")
 
 $ErrorActionPreference = "Stop"
 $tunnel = $null
+$published = $false
+
+# Put the game's current address in the GitHub page (or clear it with $null). Never stops the site.
+function Publish-Link([string]$url) {
+    if (-not (Test-Path (Join-Path $Page ".git"))) {
+        Write-Host "No GitHub page folder at $Page, so the GitHub address won't find the game." -ForegroundColor Yellow
+        return $false
+    }
+    try {
+        $json = if ($url) { "{`"url`": `"$url`"}" } else { '{"url": null}' }
+        [IO.File]::WriteAllText((Join-Path $Page "link.json"), $json + "`n")
+        & git -C $Page add link.json
+        & git -C $Page diff --cached --quiet
+        if ($LASTEXITCODE -ne 0) {
+            & git -C $Page commit -q -m $(if ($url) { "Game is up" } else { "Game is down" })
+            & git -C $Page push -q origin main
+            if ($LASTEXITCODE -ne 0) { throw "git push failed" }
+        }
+        return $true
+    } catch {
+        Write-Host "Couldn't update the GitHub page: $_" -ForegroundColor Yellow
+        return $false
+    }
+}
+
 if ($Public) {
     $cf = (Get-Command cloudflared -ErrorAction SilentlyContinue).Source
-    if (-not $cf) { throw "-Public needs cloudflared. Install it with: winget install Cloudflare.cloudflared   (then open a new window)" }
+    if (-not $cf) { $cf = Join-Path ${env:ProgramFiles(x86)} "cloudflared\cloudflared.exe" }
+    if (-not (Test-Path $cf)) { throw "-Public needs cloudflared. Install it with: winget install Cloudflare.cloudflared" }
 }
 $hostAddr = if ($Lan) { "0.0.0.0" } else { "127.0.0.1" }
 try {
     if ($Public) {
-        # A free throwaway link; it changes every time. Visitors reach the site through Cloudflare, so no router setup.
+        # A free throwaway link. Visitors reach the site through Cloudflare, so no router setup, and this PC's address stays hidden.
         $log = Join-Path $env:TEMP "kf-tunnel.log"
         if (Test-Path $log) { Remove-Item $log -Force }
         $tunnel = Start-Process $cf -ArgumentList @("tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:$Port") -RedirectStandardError $log -PassThru -WindowStyle Hidden
@@ -29,7 +60,13 @@ try {
             if ($m) { $link = $m.Matches[0].Value }
         }
         if (-not $link) { throw "the tunnel didn't start; see $log" }
-        Write-Host "Share this link: $link" -ForegroundColor Green
+        $published = Publish-Link $link
+        if ($published) {
+            Write-Host "Players go to: $PageUrl" -ForegroundColor Green
+            Write-Host "(GitHub takes about a minute to update it. Direct link for now: $link)"
+        } else {
+            Write-Host "Share this link: $link" -ForegroundColor Green
+        }
     }
     if ($Lan) {
         $ips = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.PrefixOrigin -in "Dhcp", "Manual" -and $_.IPAddress -notlike "169.*" } | ForEach-Object { "http://$($_.IPAddress):$Port" }
@@ -41,4 +78,5 @@ try {
 }
 finally {
     if ($tunnel -and -not $tunnel.HasExited) { Stop-Process -Id $tunnel.Id -Force -ErrorAction SilentlyContinue }
+    if ($published) { [void](Publish-Link $null) }  # the page then says the game is offline
 }

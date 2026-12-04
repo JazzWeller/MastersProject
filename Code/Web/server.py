@@ -426,6 +426,11 @@ async def api_leaderboard(request):
     return web.json_response({"players": server.leaderboard(), "bots": bots})
 
 
+async def api_alive(_request):
+    """For the GitHub page that forwards players here: may any page see that the site is up (and nothing else)."""
+    return web.json_response({"ok": True}, headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "no-store"})
+
+
 async def api_cards(request):
     resp = web.json_response(request.app["catalogue"])
     resp.headers["Cache-Control"] = "public, max-age=3600"
@@ -553,7 +558,7 @@ def make_app(args) -> web.Application:
     app.on_startup.append(start)
     app.on_cleanup.append(stop)
     app.add_routes([
-        web.get("/", index), web.get("/api/me", api_me), web.post("/api/register", api_account), web.post("/api/signin", api_account),
+        web.get("/", index), web.get("/api/me", api_me), web.get("/api/alive", api_alive), web.post("/api/register", api_account), web.post("/api/signin", api_account),
         web.post("/api/logout", api_logout), web.post("/api/tutorial_done", api_tutorial_done),
         web.get("/api/leaderboard", api_leaderboard), web.get("/api/cards", api_cards), web.get("/art/{art}.png", card_art),
         web.get("/ws", socket), web.static("/static", paths.STATIC_DIR), web.static("/sounds", os.path.join(paths.GUI_DIR, "assets", "sounds")), web.static("/fonts", os.path.join(paths.GUI_DIR, "assets", "fonts")),

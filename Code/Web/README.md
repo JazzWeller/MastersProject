@@ -7,8 +7,14 @@ People play KeyForge against bots in their browser, hosted on this PC. Each game
 ```powershell
 powershell -ExecutionPolicy Bypass -File start.ps1           # only this PC: http://localhost:8080
 powershell -ExecutionPolicy Bypass -File start.ps1 -Lan      # your network too
-powershell -ExecutionPolicy Bypass -File start.ps1 -Public   # anyone with the link (needs cloudflared)
+powershell -ExecutionPolicy Bypass -File start.ps1 -Public   # anyone: https://jazzweller.github.io/keyforge/
 ```
+
+**How `-Public` works.** Cloudflare's free tunnel (`cloudflared`) gives this PC a random link that changes every start.
+`start.ps1` writes that link into the GitHub page repo (`Documents\keyforge-page`, a clone of
+github.com/JazzWeller/keyforge) and pushes it. The page checks that the game answers (`/api/alive`), then sends the
+player there. On Ctrl+C it marks the game offline. If the PC crashes instead, the page still says the game can't be
+reached. GitHub takes about a minute to update the page after each start or stop.
 
 Ctrl+C stops it. It needs Python 3.12 on Windows with `aiohttp`, `psutil` and `numpy`, and WSL's `~/torchenv` (as `play_best.ps1` does).
 
