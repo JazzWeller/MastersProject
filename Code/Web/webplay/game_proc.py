@@ -71,14 +71,16 @@ def _run(conn) -> None:
 
     threading.Thread(target=report_loop, daemon=True).start()
 
-    seen = 0
+    seen, shown = 0, set()  # log events already sent; ids the player could see after the last update
 
     def update():
-        nonlocal seen
-        lines = boardview.log_lines(game, PLAYER, seen)
-        seen = len(game.log.events)
+        nonlocal seen, shown
+        lines, board = boardview.log_lines(game, PLAYER, seen), boardview.board(game, PLAYER)
+        now = boardview.visible_ids(board)
+        moves = boardview.events(game, PLAYER, seen, shown | now)
+        seen, shown = len(game.log.events), now
         d = game.pending_decision
-        send("update", {"board": boardview.board(game, PLAYER), "decision": boardview.decision(game, PLAYER), "log": lines,
+        send("update", {"board": board, "events": moves, "decision": boardview.decision(game, PLAYER), "log": lines,
                         "bot_thinking": not game.is_over and d is not None and d.player == BOT,
                         "turn": game.turn_number})
 

@@ -47,6 +47,8 @@ Games already running are never stopped, so other programs can still push the PC
 | `server.py` | accounts, queue, live games, pages |
 | `webplay/game_proc.py` | one game in its own process |
 | `webplay/boardview.py` | what a player may see; checks their choices |
+| `static/board.js` | the table: layout, card piles and animations, like the desktop game |
+| `static/app.js` | the other pages, the connection, sending choices |
 | `webplay/rating.py` | Elo estimate and choice of opponent |
 | `webplay/load.py` | load, cost per game, room for more |
 | `webplay/roster.py` | the bots |

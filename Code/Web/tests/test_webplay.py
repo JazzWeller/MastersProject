@@ -58,6 +58,14 @@ class Hidden(unittest.TestCase):
                 if d and d["kind"] == "CHOOSE_ACTION":
                     self.assertFalse(asked & hidden)
                 json.dumps([msg, d])
+                if sent:  # what happened since: no card hidden both before and after, and no opponent's draws
+                    moves = boardview.events(g, 1, start, shown | boardview.visible_ids(msg["board"]))
+                    json.dumps(moves)
+                    for e in moves:
+                        ids = set(e.get("iids", ())) | {v for k, v in e.items() if k.endswith("iid")}
+                        self.assertFalse(ids & hidden & hidden_before, e)
+                        self.assertFalse(e["k"] == "draw" and e["player"] == "opp" and e.get("iids"), e)
+                start, shown, hidden_before = len(g.log.events), boardview.visible_ids(msg["board"]), hidden
                 g.submit(bots[g.pending_decision.player].decide(g.view_for(g.pending_decision.player), g.pending_decision))
                 sent += 1
             self.assertGreater(sent, 50)

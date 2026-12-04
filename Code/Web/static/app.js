@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id), app = $("app");
-const HOUSE = { Brobnar: "#b5501f", Dis: "#c01f63", Logos: "#1f78a8", Mars: "#b03427", Sanctum: "#8a6d1c", Shadows: "#377a51", Untamed: "#4a7630" };
+const HOUSE = { Brobnar: "#d9622b", Dis: "#d0246e", Logos: "#2f9bd6", Mars: "#c0392b", Sanctum: "#d4af37", Shadows: "#4e9c6b", Untamed: "#5b8c3a" };
 let CARDS = {}, me = null, status = {}, ws = null, game = null, queue = null, page = "", picks = [], armed = null;
 let pending = [], pumping = false, closedByUs = false, lastPick = "", reconnectDelay = 800;
 
@@ -42,7 +42,7 @@ function zoom(name, whyText) {
 }
 $("zoom").onclick = () => $("zoom").classList.add("hidden");
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("zoom").classList.add("hidden"); closeMenu(); } });
-document.addEventListener("click", (e) => { const m = $("menu"); if (m && !m.contains(e.target) && !e.target.closest(".card")) closeMenu(); });
+document.addEventListener("click", (e) => { const m = $("menu"); if (m && !m.contains(e.target) && !e.target.closest(".card, .tok")) closeMenu(); });
 
 function loadText(s) {
   if (!s || s.limit == null) return "";
@@ -85,7 +85,7 @@ function ratingBox(r) {
 }
 
 function lobby() {
-  page = "lobby"; game = null; queue = null; pending = [];
+  page = "lobby"; game = null; queue = null; pending = []; Table.forget();
   closeModal(); closeMenu();
   const recent = me.recent || [];
   show(el("div", { class: "page" }, header(el("span", {}, "Hi, " + me.name), btn("Sign out", signOut, "link")),
@@ -170,22 +170,30 @@ function handle(m) {
   else if (m.type === "notice") toast(m.text);
   else if (m.type === "game" || m.type === "over") { pending.push(m); pump(); }
 }
-// Bot moves are shown one at a time so they can be followed.
+// Updates are shown one at a time: each waits until the one before has finished moving.
 async function pump() {
   if (pumping) return;
   pumping = true;
   while (pending.length) {
     const m = pending.shift();
     if (m.type === "game") {
-      if (!game || game.id !== m.id || m.log_from === 0) { game = { id: m.id, log: [], decks: null }; lastPick = ""; }
+      const prev = game && game.id === m.id && m.log_from > 0 ? game.board : null;
+      if (!game || game.id !== m.id || m.log_from === 0) { game = { id: m.id, log: [], decks: null }; lastPick = ""; if (!prev) Table.forget(); }
       Object.assign(game, { bot: m.bot, rated: m.rated, thinking: m.thinking, decision: m.decision });
       if (m.board) game.board = m.board;
       if (m.decks) game.decks = m.decks;
       game.log = game.log.slice(0, m.log_from).concat(m.log);
-      picks = []; lastPick = ""; closeMenu(); closeModal();
-      render();
-      if (pending.length && !m.decision && m.log.length) await new Promise((r) => setTimeout(r, 750));
-    } else { if (m.board && game) { game.board = m.board; game.decision = null; game.thinking = false; game.board.over = true; render(); } gameOver(m); }
+      picks = []; lastPick = ""; armed = null; closeMenu(); closeModal();
+      await Table.show(m.events || [], pending.length, prev);
+    } else {
+      if (m.board && game) {
+        const prev = game.board;
+        game.board = m.board; game.decision = null; game.thinking = false; game.board.over = true;
+        await Table.show([], 0, prev);
+        if (m.score === 1) { Table.confetti(); await new Promise((r) => setTimeout(r, 1200)); }
+      }
+      gameOver(m);
+    }
   }
   pumping = false;
 }
@@ -211,6 +219,7 @@ const multiPick = (d) => d.ordered || d.max > 1;
 function choose(i) {
   const d = game.decision;
   if (!d || lastPick === game.id + ":" + d.id) return;
+  if (d.options[i].iid != null) game.lastCard = d.options[i].iid;
   if (d.options[i].end && d.options.length > 1 && armed !== i) { armed = i; render(); return; }
   armed = null;
   if (!multiPick(d)) return submit([i]);
@@ -240,35 +249,6 @@ function clickCard(c, ev) {
   m.style.top = Math.max(8, Math.min(innerHeight - mr.height - 8, r.top)) + "px";
 }
 function why(c) { const b = game.decision && game.decision.blocked; return (b && b[c.iid]) || ""; }
-function chips(c) {
-  const out = [], add = (t, cls = "") => out.push(el("span", { class: "chip " + cls }, t));
-  if (c.type === "Creature") {
-    add("Power " + (c.power || 0), "p");
-    if (c.damage) add("Damage " + c.damage, "d");
-    if (c.armor) add("Armor " + Math.max(0, c.armor - (c.armor_used || 0)), "a");
-  }
-  if (c.aember_captured) add("Æ " + c.aember_captured, "e");
-  if (c.aember_stored) add("Æ stored " + c.aember_stored, "e");
-  for (const f of c.flags || []) if (f !== "exhausted") add(f[0].toUpperCase() + f.slice(1), f === "stunned" ? "s" : "");
-  if (c.hazardous) add("Hazardous " + c.hazardous);
-  if (c.assault) add("Assault " + c.assault);
-  if (c.under_count) add("Under it: " + c.under_count);
-  return out.length ? el("div", { class: "chips" }, out) : null;
-}
-function cardEl(c, inPlay) {
-  const d = game.decision, o = d ? optsFor(c.iid) : [], at = picks.findIndex((i) => o.some((x) => x.i === i)), blocked = why(c);
-  const tired = inPlay && (c.flags || []).includes("exhausted");
-  const cls = ["card", o.length ? "can" : "", at >= 0 ? "sel" : "", blocked && !o.length ? "no" : "", tired ? "tired" : ""].join(" ");
-  const e = el("button", { class: cls, "aria-label": c.name + (tired ? ", exhausted" : "") + (blocked ? ". " + blocked : ""), onclick: (ev) => clickCard(c, ev),
-    oncontextmenu: (ev) => { ev.preventDefault(); zoom(c.name, blocked); }, onmouseenter: () => peek(c.name, blocked), onfocus: () => peek(c.name, blocked) },
-    el("img", { src: art(c.name), alt: "" }), inPlay ? chips(c) : null, at >= 0 && multiPick(d) ? el("span", { class: "pick" }, String(at + 1)) : null);
-  const ups = (c.upgrades || []).map((i) => game.board.upgrades[i]).filter(Boolean);
-  return ups.length ? el("div", { class: "host" }, e, el("div", { class: "upg" }, ups.map((u) => cardEl(u, false)))) : e;
-}
-function peek(name, whyText) {
-  const p = $("peek");
-  if (p && CARDS[name]) p.replaceChildren(el("img", { src: art(name), alt: name }), el("div", { class: "t" }, whyText ? el("div", { class: "why" }, whyText) : null, fullText(name)));
-}
 function pileModal(title, cards) {
   openModal(el("div", { class: "box" }, el("h3", {}, title), cards.length ? el("div", { class: "grid" }, cards.map((c) => el("figure", {}, el("button", { class: "card", onclick: () => zoom(c.name), "aria-label": c.name }, el("img", { src: art(c.name), alt: "" })), el("figcaption", {}, c.name)))) : el("p", { class: "dim" }, "Empty."), btn("Close", closeModal)));
 }
@@ -280,46 +260,6 @@ function decksModal() {
   }));
   openModal(el("div", { class: "box" }, one("Your deck", game.decks.me), one("Opponent's deck", game.decks.opp), btn("Close", closeModal)));
 }
-function hud(side, title) {
-  const p = game.board.players[side], mine = side === "me", active = game.board.turn > 0 && game.board.my_turn === mine && !game.board.over;
-  const pile = (t, key) => btn(`${t}: ${p[key].length}`, () => pileModal(`${mine ? "Your" : "Opponent's"} ${t.toLowerCase()} pile`, p[key]), "pile");
-  return el("div", { class: "hud" + (active ? " on" : "") }, el("b", {}, title), el("span", { class: "keys" }, [0, 1, 2].map((i) => el("span", { class: i < p.keys ? "f" : "" })), `${p.keys} of 3 keys`),
-    el("span", { class: "stat" }, el("b", {}, `${p.aember} Æmber`), p.key_cost === 6 ? "" : ` (key costs ${p.key_cost})`), p.chains ? el("span", { class: "stat" }, `${p.chains} chains`) : null,
-    p.house && active ? el("span", { class: "house", style: "background:" + HOUSE[p.house] }, p.house) : null, !p.can_forge ? el("span", { class: "loss" }, "Can't forge") : null,
-    el("span", { class: "dim small" }, `Deck: ${p.deck}`), pile("Discard", "discard"), p.purged.length ? pile("Purged", "purged") : null,
-    mine ? (p.archive.length ? pile("Archive", "archive") : null) : p.archive_count ? el("span", { class: "dim small" }, `Archive: ${p.archive_count}`) : null,
-    mine ? null : p.hand ? btn(`Hand (shown): ${p.hand.length}`, () => pileModal("Opponent's hand", p.hand), "pile") : el("span", { class: "backs", title: p.hand_count + " cards in hand" }, Array.from({ length: p.hand_count }, () => el("span", { class: "back" }))));
-}
-function lane(side) {
-  const p = game.board.players[side];
-  return el("div", { class: "lane" }, el("div", { class: "grp" }, p.creatures.length ? p.creatures.map((c) => cardEl(c, true)) : el("span", { class: "none" }, "No creatures")), p.artifacts.length ? el("div", { class: "grp" }, p.artifacts.map((c) => cardEl(c, true))) : null);
-}
-function promptBar() {
-  const d = game.decision, bar = el("div", { id: "prompt", class: d ? "mine" : "" });
-  if (!d) {
-    if (game.board.over) bar.append("Game over", btn("Main page", () => { page = "lobby"; send({ type: "lobby" }); }));
-    else bar.append(el("span", { class: "dots" }, game.thinking ? "Your opponent is thinking" : "One moment"));
-    return bar;
-  }
-  const multi = multiPick(d);
-  let q = { CHOOSE_ACTION: d.options.length === 1 ? "Nothing left to do. End your turn." : "Your turn: click a glowing card", CHOOSE_HOUSE: "Choose your house for this turn", MULLIGAN: "Keep this hand, or draw a new one?", TAKE_ARCHIVE: "Take your archived cards into your hand?" }[d.kind] || d.prompt;
-  if (d.source && !q.startsWith(d.source)) q = `${d.source}: ${q}`;
-  if (multi) q += ` (${picks.length} of ${d.ordered ? d.options.length : d.max} chosen)`;
-  bar.append(el("span", { class: "q" }, q));
-  const loose = d.options.map((o, i) => ({ ...o, i })).filter((o) => d.ordered || o.iid == null || !onBoard(o.iid));
-  const asCards = loose.length > 0 && loose.every((o) => o.name) && !d.ordered && new Set(loose.map((o) => o.iid)).size === loose.length;
-  if (asCards) bar.append(btn(`Show ${loose.length} card${loose.length === 1 ? "" : "s"}`, () => cardChoice(loose), "primary"));
-  else for (const o of loose) {
-    const at = picks.indexOf(o.i);
-    const label = armed === o.i ? "Click again to end turn" : (d.ordered && at >= 0 ? at + 1 + ". " : "") + o.label;
-    bar.append(btn(o.detail ? `${label} (${o.detail})` : label, () => choose(o.i), armed === o.i ? "danger" : at >= 0 || (o.end && d.options.length === 1) || (d.kind === "MULLIGAN" && o.label.startsWith("Keep")) ? "primary" : "", o.house ? { style: `border:2px solid ${HOUSE[o.house]}` } : {}));
-  }
-  if (multi && picks.length) bar.append(btn("Undo", () => { picks.pop(); render(); }));
-  if (multi && !d.ordered) bar.append(btn(picks.length || d.min ? "Confirm" : "Choose none", () => submit(picks), "primary", { disabled: picks.length < d.min }));
-  else if (d.multi && !d.ordered && d.min === 0) bar.append(btn("Choose none", () => submit([])));
-  if (asCards && !game.shownFor) { game.shownFor = d.id; setTimeout(() => { if (game && game.decision === d) cardChoice(loose); }, 60); }
-  return bar;
-}
 function cardChoice(loose) {
   const d = game.decision;
   if (!d) return;
@@ -327,24 +267,7 @@ function cardChoice(loose) {
       onclick: () => { choose(o.i); if (game.decision === d) cardChoice(loose); }, oncontextmenu: (e) => { e.preventDefault(); zoom(o.name); } }, el("img", { src: art(o.name), alt: "" })), el("figcaption", {}, o.name)))),
     el("div", { class: "row" }, d.max > 1 ? btn(picks.length || d.min ? "Confirm" : "Choose none", () => submit(picks), "primary", { disabled: picks.length < d.min }) : d.min === 0 ? btn("Choose none", () => submit([])) : null, btn("Look at the board", closeModal))));
 }
-function render() {
-  page = "game";
-  if (!game || !game.board) { show(el("div", { class: "page" }, el("h2", { class: "dots" }, "Shuffling"))); return; }
-  const d = game.decision, p = game.board.players;
-  if (!d || game.shownFor !== d.id) game.shownFor = null;
-  const log = $("log"), stick = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 60, logAt = log ? log.scrollTop : 0;
-  const keep = $("peek") ? [...$("peek").childNodes] : [], oldHand = document.querySelector(".hand"), handAt = oldHand ? oldHand.scrollLeft : 0;
-  const tab = $("table"), tabAt = tab ? tab.scrollTop : 0;
-  const hint = !game.rated && d && window.COACH[d.kind];
-  show(el("div", { id: "game" },
-    el("div", { id: "table" }, hud("opp", `${game.bot.name} (Elo ${game.bot.elo})`), lane("opp"), promptBar(), hint ? el("div", { class: "coach" }, el("b", {}, "Hint: "), hint) : null, lane("me"), hud("me", "You"),
-      el("div", { class: "hand" }, p.me.hand.map((c) => cardEl(c, false)))),
-    el("div", { id: "side" }, el("div", { id: "peek" }, keep.length ? keep : el("p", { class: "dim small" }, "Point at a card to see it here. Right-click to enlarge it.")),
-      el("div", { id: "log", role: "log" }, game.log.map((l) => el("div", { class: l.c }, l.t))),
-      el("div", { class: "row" }, btn("Decklists", decksModal), btn("How to play", helpModal), game.board.over ? null : btn("Leave", leaveModal)))));
-  const nl = $("log"); nl.scrollTop = stick ? nl.scrollHeight : logAt;
-  document.querySelector(".hand").scrollLeft = handAt; $("table").scrollTop = tabAt;
-}
+const render = () => Table.ui();
 function helpModal() { openModal(el("div", { class: "box" }, el("h2", {}, "How to play"), window.LESSONS.map((l) => el("details", {}, el("summary", {}, l.title), el("div", { html: l.html }))), btn("Close", closeModal))); }
 function leaveModal() {
   const counts = game.rated && game.board.turn >= 4;

@@ -119,7 +119,7 @@ class Game:
                         self.last_move = time.time()
                     first = len(self.log)
                     self.log += self.state["log"]
-                    self.server.push(self.player["id"], self.view(first))
+                    self.server.push(self.player["id"], self.view(first, self.state["events"]))
                 elif msg[0] == "bad":
                     self.server.push(self.player["id"], {"type": "notice", "text": "That choice isn't allowed: " + msg[1] + "."})
                     self.server.push(self.player["id"], self.view(len(self.log)))
@@ -138,10 +138,11 @@ class Game:
                 log.error("game %s: its process died", self.id)
                 self.finish(None, "crash")
 
-    def view(self, first_line: int = 0) -> dict:
+    def view(self, first_line: int = 0, events=()) -> dict:
+        """`events`: what just happened, to animate; none for a page that's only catching up."""
         return {"type": "game", "id": self.id, "rated": self.rated, "bot": self.server.bot_card(self.spec.key),
                 "board": self.state["board"] if self.state else None, "decision": self.state["decision"] if self.state else None,
-                "thinking": bool(self.state and self.state["bot_thinking"]), "log": self.log[first_line:], "log_from": first_line,
+                "thinking": bool(self.state and self.state["bot_thinking"]), "events": list(events), "log": self.log[first_line:], "log_from": first_line,
                 "decks": self.decks if first_line == 0 else None}
 
     def pick(self, did, picks):
@@ -544,7 +545,7 @@ def make_app(args) -> web.Application:
         web.get("/", index), web.get("/api/me", api_me), web.post("/api/register", api_account), web.post("/api/signin", api_account),
         web.post("/api/logout", api_logout), web.post("/api/tutorial_done", api_tutorial_done),
         web.get("/api/leaderboard", api_leaderboard), web.get("/api/cards", api_cards), web.get("/art/{art}.png", card_art),
-        web.get("/ws", socket), web.static("/static", paths.STATIC_DIR), web.static("/fonts", os.path.join(paths.GUI_DIR, "assets", "fonts")),
+        web.get("/ws", socket), web.static("/static", paths.STATIC_DIR), web.static("/sounds", os.path.join(paths.GUI_DIR, "assets", "sounds")), web.static("/fonts", os.path.join(paths.GUI_DIR, "assets", "fonts")),
     ])
     return app
 

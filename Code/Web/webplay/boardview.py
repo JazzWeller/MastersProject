@@ -52,8 +52,9 @@ def art_path(art: str) -> Optional[str]:
     return _ART_PATHS.get(art)
 
 
-def _card(cs) -> dict:
-    d = {"iid": cs.iid, "name": cs.name, "house": cs.house, "type": cs.type}
+def _card(cs, game, viewer) -> dict:
+    d = {"iid": cs.iid, "name": cs.name, "house": cs.house, "type": cs.type,
+         "own": "me" if game.card_by_id(cs.iid).owner == viewer else "opp"}
     if cs.zone in ("play_creature", "play_artifact", "upgrade"):
         d["flags"] = [f for f in _FLAGS if getattr(cs, f)] + (["shielded"] if cs.cannot_be_dealt_damage else [])
         d.update({k: getattr(cs, k) for k in _NUMBERS if getattr(cs, k)})
@@ -64,27 +65,101 @@ def _card(cs) -> dict:
 
 def _seen_hand(game, snap, pid: int, viewer: int) -> Optional[List[dict]]:
     if pid == viewer or viewer in game.players[pid].hand_revealed_to:
-        return [_card(c) for c in snap.zone_cards(pid, "hand")]
+        return [_card(c, game, viewer) for c in snap.zone_cards(pid, "hand")]
     return None
 
 
 def board(game, viewer: int) -> dict:
     snap = build_snapshot(game, viewer)
     players = {}
-    upgrades = {c.iid: _card(c) for c in snap.cards.values() if c.zone == "upgrade"}
+    forged: Dict[int, List[int]] = {1: [], 2: []}
+    for e in game.log.by_kind.get("forge_key", ()):
+        forged[e.data["player"]].append(e.data.get("turn"))
+
+    def cards(pid, zone):
+        return [_card(c, game, viewer) for c in snap.zone_cards(pid, zone)]
+
+    upgrades = {c.iid: _card(c, game, viewer) for c in snap.cards.values() if c.zone == "upgrade"}
     for pid, p in snap.players.items():
         players["me" if pid == viewer else "opp"] = {
             "aember": p.aember, "keys": p.keys, "chains": p.chains, "house": p.selected_house, "key_cost": p.key_cost,
             "can_forge": p.can_forge, "deck": p.deck_count, "hand_count": p.hand_count, "archive_count": p.archive_count,
             "hand": _seen_hand(game, snap, pid, viewer),
-            "archive": [_card(c) for c in snap.zone_cards(pid, "archive")] if pid == viewer else None,
-            "discard": [_card(c) for c in snap.zone_cards(pid, "discard")],
-            "purged": [_card(c) for c in snap.zone_cards(pid, "purged")],
-            "creatures": [_card(c) for c in snap.zone_cards(pid, "play_creature")],
-            "artifacts": [_card(c) for c in snap.zone_cards(pid, "play_artifact")],
+            "archive": cards(pid, "archive") if pid == viewer else None, "discard": cards(pid, "discard"),
+            "purged": cards(pid, "purged"), "creatures": cards(pid, "play_creature"), "artifacts": cards(pid, "play_artifact"),
+            "forge_turns": forged[pid],
+            "effects": [{"text": _effect_text(e), "source": e["source_name"], "house": e["_house"]}
+                        for e in snap.active_effects if e["player_affected"] == pid],
         }
     return {"turn": snap.turn_number, "my_turn": snap.active_player == viewer, "players": players, "upgrades": upgrades,
-            "first": snap.first_player == viewer, "over": snap.is_over}
+            "first": snap.first_player == viewer, "over": snap.is_over,
+            "first_turn_used": game.players[snap.first_player].cards_played_or_discarded_this_turn >= 1}
+
+
+def _effect_text(e: dict) -> str:
+    """As the desktop status bar words it (gui/sprites/hud.py, which needs pygame)."""
+    var, op, val, dur = e["variable"], e["op"], e["value"], e["remaining_duration"]
+    base = {
+        "CanKeyForge": "Can't forge a key" if val is False else "Can forge a key",
+        "CanPlayActions": "Can't play actions" if val is False else "Can play actions",
+        "CanPlayCreatures": "Can't play creatures" if val is False else "Can play creatures",
+        "HouseSelection": f"Must choose {getattr(val, 'value', val)}", "KeyForgeCost": f"Key cost {op}{val}",
+        "DrawUpToLimit": f"Hand refill {op}{val}", "CardDrawModifier": f"Draw {op}{val}",
+        "CardPlayedLimit": f"Max {val} plays per turn", "NonLogosCardsPlayable": f"May play {val} non-Logos",
+    }.get(var, f"{var} {op}{val}")
+    return base + ("" if dur == -1 else f" ({dur} turn{'' if dur == 1 else 's'} left)")
+
+
+def visible_ids(b: dict) -> set:
+    """The ids of every card a `board()` shows."""
+    out = {int(i) for i in b["upgrades"]}
+    for p in b["players"].values():
+        for zone in ("hand", "archive", "discard", "purged", "creatures", "artifacts"):
+            out.update(c["iid"] for c in p[zone] or ())
+    return out
+
+
+_IID = ("iid",)
+# What the browser needs to animate each kind of event; nothing else of an event is sent.
+_ANIMATED = {
+    "draw": ("n", "iids"), "reshuffle": (), "mulligan": (), "turn_start": ("turn",), "choose_house": ("house",), "take_archive": (),
+    "house_forced": ("house", "source"), "forge_key": ("keys", "cost"), "forge_skipped": ("aember", "cost", "source"), "unforge": ("keys",),
+    "play_card": ("iid", "type", "card", "from_deck_top"), "fight": ("attacker_iid", "target_iid"), "damage": ("iid", "amount"), "heal": ("iid", "amount"),
+    "capture": ("iid", "amount"), "capture_released": ("amount",), "gain": ("amount",), "lose": ("amount",), "pay": ("amount",),
+    "steal": ("frm", "to", "amount"), "shortfall": ("iid", "short"), "arise": ("iids",), "power_counter": ("iid", "amount"),
+    "place_aember": ("iid", "amount"), "gain_chains": ("n",),
+    **dict.fromkeys(("discard_from_hand", "discard", "discard_random", "archive", "return_to_hand", "shuffle_into_deck", "put_on_top",
+                     "put_on_bottom", "timetraveler_shuffle", "purge", "help_from_future_self", "put_into_play", "take_control", "reap",
+                     "use_action", "use_omni", "destroyed", "duration_effect", "stun", "under_card"), _IID),
+}
+_SIDES = ("player", "frm", "to")
+
+
+def events(game, viewer: int, start: int, seen: set) -> List[dict]:
+    """The events from `start` on, for animation. An id is sent only if the viewer saw that card before (`seen`: the
+    ids visible before and after the move) or drew it."""
+    out = []
+    for ev in game.log.events[start:]:
+        if viewer not in ev.visible_to or ev.kind not in _ANIMATED:
+            continue
+        ev = ev.redacted_for(viewer)
+        fields, d = _ANIMATED[ev.kind], {"k": ev.kind}
+        for key in _SIDES:
+            if ev.data.get(key) in (1, 2):
+                d[key] = "me" if ev.data[key] == viewer else "opp"
+        for key in fields:
+            v = ev.data.get(key)
+            if v is None or key in _SIDES:
+                continue
+            if key == "iids":
+                d["iids"] = [i for i in v if i in seen]
+            elif key.endswith("iid"):
+                if v in seen:
+                    d[key] = v
+            else:
+                d[key] = v if isinstance(v, (int, str, bool)) else getattr(v, "value", str(v))
+        out.append(d)
+    return out
 
 
 def decks(game, viewer: int) -> dict:
@@ -187,5 +262,9 @@ def log_lines(game, viewer: int, start: int) -> List[dict]:
             continue
         text = describe_log_event(ev, viewer)
         if text:
-            out.append({"t": text[0].upper() + text[1:], "c": log_event_category(ev)})
+            line = {"t": text[0].upper() + text[1:], "c": log_event_category(ev)}
+            name = ev.data.get("card")
+            if name in CARD_DEFS and name in text:
+                line["n"] = name  # the browser shows this card while the line is pointed at
+            out.append(line)
     return out
