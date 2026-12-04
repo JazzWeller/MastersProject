@@ -49,9 +49,14 @@ if ($Public) {
 $hostAddr = if ($Lan) { "0.0.0.0" } else { "127.0.0.1" }
 try {
     if ($Public) {
+        # A tunnel left over from a start whose window was closed (so the cleanup below never ran) is useless now:
+        # it points at no server, and it keeps its log open.
+        Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" |
+            Where-Object { $_.CommandLine -match "--url http://127\.0\.0\.1:$Port( |$)" } |
+            ForEach-Object { Write-Host "Stopping an old tunnel left running (process $($_.ProcessId))."; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        $log = Join-Path $env:TEMP "kf-tunnel-$PID.log"  # this run's own log, so an old locked one never matters
+        Get-ChildItem (Join-Path $env:TEMP "kf-tunnel*.log") -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
         # A free throwaway link. Visitors reach the site through Cloudflare, so no router setup, and this PC's address stays hidden.
-        $log = Join-Path $env:TEMP "kf-tunnel.log"
-        if (Test-Path $log) { Remove-Item $log -Force }
         $tunnel = Start-Process $cf -ArgumentList @("tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:$Port") -RedirectStandardError $log -PassThru -WindowStyle Hidden
         $link = $null
         for ($i = 0; $i -lt 60 -and -not $link; $i++) {
