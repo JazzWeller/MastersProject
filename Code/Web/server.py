@@ -19,7 +19,7 @@ from aiohttp import WSMsgType, web
 
 from webplay import boardview, game_proc, paths
 from webplay.load import GpuMeter, LoadMonitor
-from webplay.rating import LEVELS, SHOWN_OFFSET, Rating
+from webplay.rating import LEVELS, Rating
 from webplay.roster import BY_KEY, ROSTER, RUN, WEAKEST, load_ratings
 from webplay.store import AccountError, Store
 
@@ -242,7 +242,7 @@ class Server:
 
     def bot_card(self, key: str) -> dict:
         s = BY_KEY[key]
-        return {"key": key, "name": s.name, "blurb": s.blurb, "elo": round(self.ratings[key] + SHOWN_OFFSET)}
+        return {"key": key, "name": s.name, "blurb": s.blurb, "elo": round(self.ratings[key])}
 
     def profile(self, player) -> dict:
         recent = [{"bot": self.bot_card(g["bot"]) if g["bot"] in BY_KEY else None, "score": g["score"], "rated": bool(g["rated"]),

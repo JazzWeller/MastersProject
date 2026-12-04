@@ -23,7 +23,7 @@ Returning players sign in with their name alone, from any device. Anyone who typ
 
 ## Elo
 
-- The bots' Elos are measured on random decks (`bot_ratings.json`). HeuristicBot is 1500 on the site's scale.
+- The bots' Elos are measured on random decks (`bot_ratings.json`). HeuristicBot is 0, as in the report; weaker players and bots are below 0.
 - A player's Elo is a probability curve. It starts wide around a guess for their level, and each game sharpens it.
 - **Next opponent:** the bot whose result is expected to tell us the most (largest expected drop in the curve's entropy).
 - Ratings are recomputed from the stored games, so nothing is lost if the method changes.

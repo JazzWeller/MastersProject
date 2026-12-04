@@ -109,7 +109,7 @@ async function leaderboard() {
   try { d = await api("/api/leaderboard"); } catch (e) { toast(e.message); return; }
   const rows = [...d.players, ...d.bots.map((b) => ({ name: b.name, elo: b.elo, bot: b.blurb }))].sort((a, b) => b.elo - a.elo);
   show(el("div", { class: "page" }, header(btn("Back", () => (me ? lobby() : welcome()))), el("div", { class: "box" }, el("h2", {}, "Leaderboard"),
-    el("p", { class: "small dim" }, "Bots are in grey. 1500 is a bot that follows simple rules."),
+    el("p", { class: "small dim" }, "Bots are in grey. 0 is Guard, a bot that follows simple rules. Below 0 means weaker than Guard."),
     el("table", {}, el("tr", {}, el("th", {}, "Player"), el("th", { class: "n" }, "Elo"), el("th", { class: "n" }, "Give or take"), el("th", { class: "n" }, "Games")),
       rows.map((r) => el("tr", { class: r.bot ? "bot" : me && r.name === me.name ? "me" : "" }, el("td", {}, r.name + (r.bot ? ": " + r.bot : "")), el("td", { class: "n" }, String(r.elo)), el("td", { class: "n" }, r.bot ? "" : String(r.plus_minus)), el("td", { class: "n" }, r.bot ? "" : String(r.games))))))));
 }

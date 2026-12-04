@@ -142,6 +142,11 @@ class Ratings(unittest.TestCase):
             self.assertTrue(GRID[0] <= r.elo <= GRID[-1])
             self.assertAlmostEqual(float(r.p.sum()), 1.0)
 
+    def test_zero_is_heuristic_bot(self):
+        self.assertEqual(load_ratings()["heuristic"], 0.0)
+        self.assertEqual(Rating("intermediate").summary()["elo"], 0)
+        self.assertLess(Rating("beginner").summary()["elo"], 0)
+
     def test_roster_is_rated(self):
         self.assertEqual(set(load_ratings()), {b.key for b in ROSTER})
 

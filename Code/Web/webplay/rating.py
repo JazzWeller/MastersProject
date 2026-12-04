@@ -5,7 +5,7 @@ rated game sharpens it (Bayes' rule with the usual Elo win chance). The next bot
 to tell us most (the largest expected drop in the curve's entropy), so the estimate tightens as fast as possible.
 A little spread is added per game because people improve.
 
-Scale: HeuristicBot = 0 internally; players see it plus 1500.
+Scale: HeuristicBot = 0, as in the report.
 """
 
 from __future__ import annotations
@@ -14,7 +14,6 @@ from typing import Dict, Iterable, List, Tuple
 
 import numpy as np
 
-SHOWN_OFFSET = 1500
 LEVELS: Dict[str, Tuple[float, float]] = {  # self-declared level -> (mean, sd) of the starting guess
     "beginner": (-250.0, 300.0),
     "intermediate": (0.0, 300.0),
@@ -70,7 +69,7 @@ class Rating:
 
     @property
     def shown(self) -> int:
-        return round(self.elo + SHOWN_OFFSET)
+        return round(self.elo)
 
     def information(self, elo: float) -> float:
         """Expected entropy drop from one game against a bot of this Elo."""
