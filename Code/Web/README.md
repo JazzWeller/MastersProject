@@ -38,7 +38,7 @@ Returning players sign in with their name alone, from any device. Anyone who typ
 
 - The bots' Elos are measured on the same real, SAS-matched decks players get (`bot_ratings.json`; the random-deck
   figures from before 2026-12-04 are kept in git-ignored `data/random-decks/`). HeuristicBot is 0, as in the report; weaker players and bots are below 0.
-- A player's Elo is a probability curve. It starts wide around a guess for their level, and each game sharpens it.
+- A player's Elo is a probability curve. It starts wide (sd 300) around a guess for their level (beginner 0, intermediate 200, advanced 400), and each game sharpens it.
 - **Next opponent:** the bot whose pair of games is expected to tell us the most (largest expected drop in the curve's entropy).
 - **Only wins and losses count.** How lopsided a win was (keys) depends on play style, so it's recorded but never rated.
 - **Rematches with the decks swapped.** Deck luck still decides a fair amount: fitted on 4,448 deck-swapped bot pairs, a

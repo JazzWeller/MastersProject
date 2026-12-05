@@ -171,7 +171,8 @@ class Ratings(unittest.TestCase):
         self.assertLess(s.elo, start)
 
     def test_picks_the_most_informative_bot(self):
-        self.assertEqual(Rating("intermediate").best_opponent(self.BOTS), "c")
+        self.assertEqual(Rating("beginner").best_opponent(self.BOTS), "c")
+        self.assertEqual(Rating("intermediate").best_opponent(self.BOTS), "d")
         r = Rating("advanced")
         for _ in range(10):
             r.update(self.BOTS["e"], 1.0)
@@ -203,20 +204,20 @@ class Ratings(unittest.TestCase):
 
     def test_zero_is_heuristic_bot(self):
         self.assertEqual(load_ratings()["heuristic"], 0.0)
-        self.assertEqual(Rating("intermediate").summary()["elo"], 0)
-        self.assertLess(Rating("beginner").summary()["elo"], 0)
+        self.assertEqual({lv: Rating(lv).summary()["elo"] for lv in ("beginner", "intermediate", "advanced")},
+                         {"beginner": 0, "intermediate": 200, "advanced": 400})
 
     def test_a_rematch_reads_the_pair_together(self):
         """Winning with both decks can't be deck luck, so a pair won twice says more than two unrelated wins;
         a split pair against an equal bot is what equal players get, so it leaves the guess where it was."""
         pair = [{"bot_elo": 0.0, "score": 1.0, "pair": "x", "swapped": False}, {"bot_elo": 0.0, "score": 1.0, "pair": "x", "swapped": True}]
         apart = [(0.0, 1.0), (0.0, 1.0)]
-        self.assertGreater(Rating.replay("intermediate", pair).elo, Rating.replay("intermediate", apart).elo)
+        self.assertGreater(Rating.replay("beginner", pair).elo, Rating.replay("beginner", apart).elo)
         split = [dict(pair[0]), dict(pair[1], score=0.0)]
-        self.assertAlmostEqual(Rating.replay("intermediate", split).elo, 0.0, delta=1)
+        self.assertAlmostEqual(Rating.replay("beginner", split).elo, 0.0, delta=1)
         # A pair left after its first game counts as that one game.
-        lone = Rating.replay("intermediate", [pair[0], (0.0, 0.0)])
-        two = Rating.replay("intermediate", [(0.0, 1.0), (0.0, 0.0)])
+        lone = Rating.replay("beginner", [pair[0], (0.0, 0.0)])
+        two = Rating.replay("beginner", [(0.0, 1.0), (0.0, 0.0)])
         self.assertAlmostEqual(lone.elo, two.elo, delta=1)
         self.assertEqual(lone.games, 2)
 

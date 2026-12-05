@@ -30,9 +30,9 @@ import numpy as np
 from . import paths
 
 LEVELS: Dict[str, tuple] = {  # self-declared level -> (mean, sd) of the starting guess
-    "beginner": (-250.0, 300.0),
-    "intermediate": (0.0, 300.0),
-    "advanced": (250.0, 300.0),
+    "beginner": (0.0, 300.0),
+    "intermediate": (200.0, 300.0),
+    "advanced": (400.0, 300.0),
 }
 DRIFT_SD = 5.0  # per game: how much a player's true strength may move
 GRID = np.arange(-1600.0, 1601.0, 5.0)
