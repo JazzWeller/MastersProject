@@ -41,11 +41,12 @@ Returning players sign in with their name alone, from any device. Anyone who typ
 - A player's Elo is a probability curve. It starts wide around a guess for their level, and each game sharpens it.
 - **Next opponent:** the bot whose pair of games is expected to tell us the most (largest expected drop in the curve's entropy).
 - **Only wins and losses count.** How lopsided a win was (keys) depends on play style, so it's recorded but never rated.
-- **Rematches with the decks swapped.** Deck luck decides a lot: fitted on 4,444 deck-swapped bot pairs, a deck pair's lean
-  has a spread of 1.25 on the win/loss log-odds scale (`deck_model.json`, `webtools/fit_decks.py`). The rating reads a
+- **Rematches with the decks swapped.** Deck luck still decides a fair amount: fitted on 4,448 deck-swapped bot pairs, a
+  deck pair's lean has a spread of 0.61 on the win/loss log-odds scale (`deck_model.json`, `webtools/fit_decks.py`; it was
+  1.25 with random decks). The rating reads a
   pair together, so that luck cancels; a pair left at one game counts as one game. The rematch also flips who goes first.
 - **Drift:** a player's strength may move about 5 Elo per game (was 15, which stopped the ± from ever getting below about
-  140). Simulated against the real bots, the ± (95%) reaches 100 after about 50 games.
+  140). Simulated against the real bots, the ± (95%) reached 100 after about 50 games (with the random-deck figures).
 - Ratings are recomputed from the stored games, so nothing is lost if the method changes.
 - From turn 4 on, leaving counts as a loss. So does not moving for 5 minutes, or closing the page for 2 minutes.
 

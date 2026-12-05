@@ -1,6 +1,6 @@
 {
  "note": "webtools/fit_decks.py: win/loss of deck-swapped bot pairs",
- "units": 4444,
- "beta": 0.0070853,
- "s": 1.24705
+ "units": 4448,
+ "beta": 0.0061903,
+ "s": 0.60919
 }

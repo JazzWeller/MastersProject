@@ -1,30 +1,30 @@
 {
- "note": "Elo on random legal decks, HeuristicBot = 0 (webtools/calibrate.py).",
+ "note": "Elo on real decks of similar SAS (webplay/dealing.py), HeuristicBot = 0 (webtools/calibrate.py).",
  "network": "m11-v1",
  "max_turns": 200,
  "bots": [
   {
    "key": "random",
-   "elo": -1218.5,
-   "se": 31.4,
+   "elo": -1311.0,
+   "se": 33.5,
    "seconds_per_decision": 0.0
   },
   {
    "key": "mix75",
-   "elo": -777.3,
-   "se": 22.2,
+   "elo": -877.6,
+   "se": 25.1,
    "seconds_per_decision": 0.0
   },
   {
    "key": "mix50",
-   "elo": -496.0,
-   "se": 17.1,
+   "elo": -549.1,
+   "se": 20.0,
    "seconds_per_decision": 0.0
   },
   {
    "key": "mix25",
-   "elo": -215.9,
-   "se": 12.9,
+   "elo": -253.9,
+   "se": 15.4,
    "seconds_per_decision": 0.0
   },
   {
@@ -35,33 +35,33 @@
   },
   {
    "key": "policy",
-   "elo": 223.7,
-   "se": 13.9,
-   "seconds_per_decision": 0.0055
+   "elo": 298.5,
+   "se": 16.7,
+   "seconds_per_decision": 0.0086
   },
   {
    "key": "search10",
-   "elo": 363.5,
-   "se": 26.1,
-   "seconds_per_decision": 0.0709
+   "elo": 463.5,
+   "se": 30.8,
+   "seconds_per_decision": 0.0746
   },
   {
    "key": "search30",
-   "elo": 410.5,
-   "se": 29.4,
-   "seconds_per_decision": 0.1917
+   "elo": 464.2,
+   "se": 31.9,
+   "seconds_per_decision": 0.199
   },
   {
    "key": "search100",
-   "elo": 453.8,
-   "se": 33.8,
-   "seconds_per_decision": 0.5422
+   "elo": 523.8,
+   "se": 36.0,
+   "seconds_per_decision": 0.5874
   },
   {
    "key": "search300",
-   "elo": 489.4,
-   "se": 36.6,
-   "seconds_per_decision": 1.5206
+   "elo": 566.6,
+   "se": 39.8,
+   "seconds_per_decision": 1.5897
   }
  ],
  "pairings": [
@@ -69,103 +69,103 @@
    "a": "heuristic",
    "b": "policy",
    "games": 600,
-   "a_score": 0.2217
+   "a_score": 0.1592
   },
   {
    "a": "heuristic",
    "b": "search10",
-   "games": 102,
-   "a_score": 0.0784
+   "games": 100,
+   "a_score": 0.04
   },
   {
    "a": "mix25",
    "b": "heuristic",
    "games": 600,
-   "a_score": 0.2317
+   "a_score": 0.1917
   },
   {
    "a": "mix25",
    "b": "policy",
    "games": 600,
-   "a_score": 0.0733
+   "a_score": 0.0367
   },
   {
    "a": "mix50",
    "b": "heuristic",
    "games": 600,
-   "a_score": 0.0467
+   "a_score": 0.04
   },
   {
    "a": "mix50",
    "b": "mix25",
    "games": 600,
-   "a_score": 0.1683
+   "a_score": 0.1633
   },
   {
    "a": "mix75",
    "b": "mix25",
    "games": 600,
-   "a_score": 0.0433
+   "a_score": 0.0183
   },
   {
    "a": "mix75",
    "b": "mix50",
    "games": 600,
-   "a_score": 0.16
+   "a_score": 0.14
   },
   {
    "a": "policy",
    "b": "search10",
-   "games": 102,
-   "a_score": 0.3333
+   "games": 100,
+   "a_score": 0.31
   },
   {
    "a": "policy",
    "b": "search30",
    "games": 100,
-   "a_score": 0.26
+   "a_score": 0.27
   },
   {
    "a": "random",
    "b": "mix50",
    "games": 600,
-   "a_score": 0.015
+   "a_score": 0.0117
   },
   {
    "a": "random",
    "b": "mix75",
    "games": 600,
-   "a_score": 0.0733
+   "a_score": 0.0767
   },
   {
    "a": "search10",
    "b": "search100",
-   "games": 98,
-   "a_score": 0.3776
+   "games": 100,
+   "a_score": 0.44
   },
   {
    "a": "search10",
    "b": "search30",
-   "games": 102,
-   "a_score": 0.4216
+   "games": 100,
+   "a_score": 0.48
   },
   {
    "a": "search100",
    "b": "search300",
-   "games": 92,
-   "a_score": 0.4674
+   "games": 100,
+   "a_score": 0.43
   },
   {
    "a": "search30",
    "b": "search100",
    "games": 100,
-   "a_score": 0.45
+   "a_score": 0.38
   },
   {
    "a": "search30",
    "b": "search300",
-   "games": 92,
-   "a_score": 0.3696
+   "games": 100,
+   "a_score": 0.365
   }
  ]
 }
