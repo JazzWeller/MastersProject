@@ -9,7 +9,7 @@ window.LESSONS = [
   { title: "Your deck and its houses",
     html: `<p>Every deck has <b>36 cards from 3 houses</b>: 12 cards from each. There are 7 houses in this set.</p>
       <p>The symbol in a card's top left corner shows its house.</p>
-      <p>On this site, both players get a <b>random deck</b> each game. You can look at both decklists at any time.</p>` },
+      <p>On this site, both players get a <b>real deck</b> each game, the two of about the same strength. You can look at both decklists at any time.</p>` },
   { title: "Choose a house each turn",
     html: `<p>This is the heart of KeyForge. Each turn you <b>choose one of your three houses</b>.</p>
       <ul><li>This turn you may only play, use, or discard cards <b>of that house</b>.</li>

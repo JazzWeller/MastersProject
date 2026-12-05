@@ -1,6 +1,6 @@
 """The bots a player can meet, weakest first, and how to build each one.
 
-Their Elos are measured on random decks by `webtools/calibrate.py` (bot_ratings.json; HeuristicBot = 0).
+Their Elos are measured on the website's decks (real decks of similar SAS, `dealing.py`) by `webtools/calibrate.py` (bot_ratings.json; HeuristicBot = 0).
 `mistakes` bots are HeuristicBot playing a random legal move that often. The network bots all use the
 m11-v1 network (the best generalist on random decks): `policy` plays its first instinct, `search` adds
 a within-turn search with that many simulations per decision.

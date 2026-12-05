@@ -10,6 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from webplay import boardview, guided, paths  # noqa: E402,F401
+from webplay.dealing import SAS_GAP, deal  # noqa: E402
 from webplay.load import LoadMonitor  # noqa: E402
 from webplay.rating import GRID, Rating, win_chance  # noqa: E402
 from webplay.roster import BY_KEY, ROSTER, load_ratings  # noqa: E402
@@ -17,14 +18,14 @@ from webplay.store import AccountError, Store  # noqa: E402
 
 from bots.heuristic_bot import HeuristicBot  # noqa: E402
 from bots.random_bot import RandomBot  # noqa: E402
-from keyforge.cards.decks import random_deck  # noqa: E402
+from keyforge.cards.decks import validate_deck  # noqa: E402
 from keyforge.config import GameConfig  # noqa: E402
 from keyforge.game import Game  # noqa: E402
 
 
 def new_game(seed):
-    r = random.Random(seed)
-    return Game(GameConfig(decks=(random_deck(r), random_deck(r)), seed=seed, max_turns=200))
+    (d1, _), (d2, _) = deal(random.Random(seed))  # the website's real decks
+    return Game(GameConfig(decks=(d1, d2), seed=seed, max_turns=200))
 
 
 def walk(x):
@@ -96,6 +97,22 @@ class Hidden(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(paths.PROJECT_DIR, boardview.art_path(c["art"]))))
         for bad in ("..", "../server", "c999", ""):
             self.assertIsNone(boardview.art_path(bad))
+
+
+class Dealing(unittest.TestCase):
+    def test_two_different_real_decks_of_similar_sas(self):
+        seen = set()
+        for seed in range(500):
+            (d1, s1), (d2, s2) = deal(random.Random(seed))
+            self.assertNotEqual(d1.name, d2.name)
+            self.assertLessEqual(abs(s1 - s2), SAS_GAP)
+            self.assertEqual(validate_deck(d1) + validate_deck(d2), [])
+            seen.update((d1.name, d2.name))
+        self.assertGreater(len(seen), 500)  # spread over the list, not a few favourites
+
+    def test_same_seed_same_deal(self):
+        a, b = deal(random.Random("x")), deal(random.Random("x"))
+        self.assertEqual([d.name for d, _ in a], [d.name for d, _ in b])
 
 
 class Tutorial(unittest.TestCase):

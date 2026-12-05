@@ -1,6 +1,7 @@
 # KeyForge website
 
-People play KeyForge against bots in their browser, hosted on this PC. Each game, both sides get a random legal deck.
+People play KeyForge against bots in their browser, hosted on this PC. Each game, both sides get a real Call of the
+Archons deck (1,200 from Decks of KeyForge), the two within 2 SAS points of each other (`webplay/dealing.py`).
 
 ## Start it
 
@@ -35,7 +36,8 @@ Returning players sign in with their name alone, from any device. Anyone who typ
 
 ## Elo
 
-- The bots' Elos are measured on random decks (`bot_ratings.json`). HeuristicBot is 0, as in the report; weaker players and bots are below 0.
+- The bots' Elos are measured on the same real, SAS-matched decks players get (`bot_ratings.json`; the random-deck
+  figures from before 2026-12-04 are kept in git-ignored `data/random-decks/`). HeuristicBot is 0, as in the report; weaker players and bots are below 0.
 - A player's Elo is a probability curve. It starts wide around a guess for their level, and each game sharpens it.
 - **Next opponent:** the bot whose pair of games is expected to tell us the most (largest expected drop in the curve's entropy).
 - **Only wins and losses count.** How lopsided a win was (keys) depends on play style, so it's recorded but never rated.
@@ -71,6 +73,7 @@ Games already running are never stopped, so other programs can still push the PC
 | `webplay/rating.py` | Elo estimate and choice of opponent |
 | `webplay/load.py` | load, cost per game, room for more |
 | `webplay/roster.py` | the bots |
+| `webplay/dealing.py` | the decks: two real decks within 2 SAS points |
 | `webplay/net_server.py` | the bots' network (runs in WSL) |
 | `webplay/store.py` | the database, `data/webplay.sqlite3` (not in git) |
 | `webtools/calibrate.py` | measures the bots' Elos |

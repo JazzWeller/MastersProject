@@ -93,7 +93,7 @@ function lobby() {
     el("div", { class: "box" }, el("h2", {}, "Your Elo"), ratingBox(me.rating)),
     el("div", { class: "box" }, el("h2", {}, me.rematch ? "Play your rematch" : "Play a rated game"),
       el("p", {}, me.rematch ? `Against ${me.rematch.name} again, with the two decks from your last game swapped. Over the pair, the luck of the decks cancels out.`
-        : "You and the bot each get a random deck. Then comes a rematch with the decks swapped, so the luck of the decks cancels out. The site picks the bot that will teach it the most about your Elo."),
+        : "You and the bot each get a real deck, the two of similar strength (SAS). Then comes a rematch with the decks swapped, so the luck of the decks cancels out. The site picks the bot that will teach it the most about your Elo."),
       el("div", { class: "row" }, btn(me.rematch ? "Play the rematch" : "Play", () => play("rated"), "primary"), el("span", { class: "dim small", id: "load" }, loadText(status))),
       el("p", { class: "small dim" }, "From turn 4 on, leaving counts as a loss. So does not moving for 5 minutes.")),
     el("div", { class: "box" }, el("h3", {}, "Learn"), el("div", { class: "row" }, btn("Tutorial", tutorial), btn("Practice game (not rated)", () => play("practice")), btn("Leaderboard", leaderboard))),
@@ -275,7 +275,10 @@ function decksModal() {
     const n = {}; names.forEach((x) => (n[x] = (n[x] || 0) + 1));
     return el("div", {}, el("span", { class: "house", style: "background:" + HOUSE[h] }, h), el("p", { class: "small" }, Object.entries(n).map(([x, k]) => btn((k > 1 ? k + "× " : "") + x, () => zoom(x), "link small"))));
   }));
-  openModal(el("div", { class: "box" }, one("Your deck", game.decks.me), one("Opponent's deck", game.decks.opp), btn("Close", closeModal)));
+  const nm = game.decks.names || {};
+  const title = (t, s) => (nm[s] ? `${t}: ${nm[s].name} (SAS ${nm[s].sas})` : t);
+  openModal(el("div", { class: "box" }, one(title("Your deck", "me"), game.decks.me), one(title("Opponent's deck", "opp"), game.decks.opp),
+    game.decks.credit ? el("p", { class: "small dim" }, game.decks.credit + ".") : null, btn("Close", closeModal)));
 }
 function cardChoice(loose) {
   const d = game.decision;

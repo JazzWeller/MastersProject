@@ -1,8 +1,8 @@
-"""Measure every bot's Elo on random decks: a ladder of nearby pairings, fitted by Bradley-Terry.
+"""Measure every bot's Elo on the website's decks (webplay/dealing.py: real decks of similar SAS): a ladder of nearby pairings, fitted by Bradley-Terry.
 
     python -m webtools.calibrate --port 6150 [--games 200] [--workers 12]
 
-Each unit is one fresh pair of random decks played twice with the decks swapped (first player alternating).
+Each unit is one fresh deal of two decks played twice with the decks swapped (first player alternating).
 Finished units go to data/calibration.jsonl, so stopping and rerunning resumes. Writes bot_ratings.json.
 """
 
@@ -28,12 +28,15 @@ def play_unit(task):
     a, b, unit, port, authkey = task
     import random
 
-    from keyforge.cards.decks import random_deck
+    from keyforge.cards.decks import Deck
+
+    from webplay.dealing import deal
     from keyforge.config import GameConfig
     from keyforge.game import Game
 
     rng = random.Random(f"{BASE_SEED}:{a}:{b}:{unit}")
-    d1, d2 = random_deck(rng, "A"), random_deck(rng, "B")
+    (d1, _), (d2, _) = deal(rng)
+    d1, d2 = Deck(name="A", pods=d1.pods), Deck(name="B", pods=d2.pods)
     points, stats = [], {a: [0.0, 0], b: [0.0, 0]}
     first = rng.choice((1, 2))  # the seat that starts; swapped with the decks, so each deck and bot starts once
     for flip in (False, True):
@@ -69,7 +72,7 @@ def fit_and_write(rows, out):
             t[0] += s
             t[1] += n
     data = {
-        "note": "Elo on random legal decks, HeuristicBot = 0 (webtools/calibrate.py).", "network": RUN, "max_turns": MAX_TURNS,
+        "note": "Elo on real decks of similar SAS (webplay/dealing.py), HeuristicBot = 0 (webtools/calibrate.py).", "network": RUN, "max_turns": MAX_TURNS,
         "bots": [{"key": b.key, "elo": round(table[b.key][0], 1), "se": round(table[b.key][1], 1),
                   "seconds_per_decision": round(timing[b.key][0] / max(1, timing[b.key][1]), 4)} for b in ROSTER],
         "pairings": [{"a": a, "b": b, "games": g, "a_score": round(p / g, 4)} for (a, b), (p, g) in sorted(_totals(rows).items())],
@@ -115,6 +118,10 @@ def main():
                 if i % 50 == 0:
                     left = (time.time() - t0) / i * (len(tasks) - i)
                     print(f"{i}/{len(tasks)} units, about {left / 60:.0f} min left", flush=True)
+    unplayed = {b.key for b in ROSTER} - {k for r in rows for k in (r["a"], r["b"])}
+    if unplayed:  # e.g. after a --bots run on a fresh log: nothing to fit them on yet
+        print(f"Not fitted: no games yet for {', '.join(sorted(unplayed))}. bot_ratings.json is unchanged.")
+        return
     data = fit_and_write(rows, paths.RATINGS_PATH)
     for b in data["bots"]:
         print(f"{b['key']:10s} {b['elo']:8.1f} +/- {b['se']:.1f}   {b['seconds_per_decision']:.3f} s/decision")
