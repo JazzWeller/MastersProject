@@ -37,7 +37,9 @@ def _run(conn) -> None:
     from .roster import BY_KEY, Bot, CountingClient
     import agent.agents.search_agent  # noqa: F401 -- warm the imports
     import agent.agents.net_agent  # noqa: F401
-    from keyforge.cards.decks import Deck, random_deck
+    from keyforge.cards.decks import Deck
+
+    from .dealing import CREDIT, deal
     from keyforge.config import GameConfig
     from keyforge.game import Game
 
@@ -56,12 +58,12 @@ def _run(conn) -> None:
     client = CountingClient(job["port"], job["authkey"]) if spec.uses_network else None
     # Both games of a pair deal the same two decks from the seed; the rematch swaps them, and the other side starts.
     rng = random.Random(job["seed"])
-    mine, theirs = random_deck(rng), random_deck(rng)
+    mine, theirs = deal(rng)  # (deck, SAS) each
     first = rng.choice((PLAYER, BOT))
     if job.get("swapped"):
         mine, theirs, first = theirs, mine, PLAYER + BOT - first
         rng = random.Random(job["seed"] + ":rematch")  # its own shuffles and bot choices
-    game = Game(GameConfig(decks=(Deck(name="Your deck", pods=mine.pods), Deck(name="Bot's deck", pods=theirs.pods)),
+    game = Game(GameConfig(decks=(Deck(name="Your deck", pods=mine[0].pods), Deck(name="Bot's deck", pods=theirs[0].pods)),
                            seed=rng.randrange(1, 2**31), max_turns=MAX_TURNS, first_player=first))
     bot = Bot(spec, rng.randrange(2**31), client)
     proc = psutil.Process()
@@ -90,7 +92,8 @@ def _run(conn) -> None:
                         "bot_thinking": not game.is_over and d is not None and d.player == BOT,
                         "turn": game.turn_number})
 
-    send("decks", boardview.decks(game, PLAYER))
+    send("decks", {**boardview.decks(game, PLAYER), "credit": CREDIT,
+                   "names": {"me": {"name": mine[0].name, "sas": mine[1]}, "opp": {"name": theirs[0].name, "sas": theirs[1]}}})
     update()
     while not game.is_over:
         d = game.pending_decision

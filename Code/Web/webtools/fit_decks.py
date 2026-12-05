@@ -2,7 +2,7 @@
 
     python -m webtools.fit_decks
 
-Every unit in data/calibration.jsonl (calibrate.py) and data/margins.jsonl (margins.py) is one random deck pair
+Every unit in data/calibration.jsonl (calibrate.py) and data/margins.jsonl (margins.py) is one deck pair (webplay/dealing.py)
 played twice with the decks swapped. Model, win/loss only:
 
     P(a wins) = 1 / (1 + exp(-(beta * (Elo gap) + s * z)))

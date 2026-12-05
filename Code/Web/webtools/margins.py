@@ -3,7 +3,7 @@
     python -m webtools.margins --port 6150 [--games 300] [--workers 6]
 
 The rating uses these to learn how much a 3-0 win says beyond a 3-2 win, and how much one deck pair decides
-(each unit is one fresh pair of random decks played twice with the decks swapped, as in calibrate.py).
+(each unit is one fresh deal of two decks, webplay/dealing.py, played twice with the decks swapped, as in calibrate.py).
 Finished units go to data/margins.jsonl, so stopping and rerunning resumes.
 """
 
@@ -30,12 +30,15 @@ def play_unit(task):
     a, b, unit, port, authkey = task
     import random
 
-    from keyforge.cards.decks import random_deck
+    from keyforge.cards.decks import Deck
+
+    from webplay.dealing import deal
     from keyforge.config import GameConfig
     from keyforge.game import Game
 
     rng = random.Random(f"{BASE_SEED}:{a}:{b}:{unit}")
-    d1, d2 = random_deck(rng, "A"), random_deck(rng, "B")
+    (d1, _), (d2, _) = deal(rng)
+    d1, d2 = Deck(name="A", pods=d1.pods), Deck(name="B", pods=d2.pods)
     first = rng.choice((1, 2))
     games = []
     for flip in (False, True):

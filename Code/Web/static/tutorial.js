@@ -11,7 +11,7 @@ window.LESSONS = [
   { title: "Your deck and its houses", card: "Dust Pixie",
     html: `<p>Every deck has <b>36 cards from 3 houses</b>: 12 cards from each. There are 7 houses in this set.</p>
       <p>The symbol in a card's top left corner shows its house. This card belongs to Untamed.</p>
-      <p>On this site, both players get a <b>random deck</b> each game. You can look at both decklists at any time.</p>`,
+      <p>On this site, both players get a <b>real deck</b> each game, the two of about the same strength. You can look at both decklists at any time.</p>`,
     q: "How many houses are in your deck?", a: ["1", "3", "7"], ok: 1, why: "Every deck has exactly 3 of the 7 houses." },
   { title: "Choose a house each turn", card: null,
     html: `<p>This is the heart of KeyForge. Each turn you <b>choose one of your three houses</b>.</p>
