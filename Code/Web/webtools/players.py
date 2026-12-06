@@ -13,7 +13,7 @@ import datetime
 import os
 import sqlite3
 
-TRACKED_FROM = datetime.datetime(2026, 12, 5, 20, 20).timestamp()  # tutorial starts are recorded from this restart on
+TRACKED_FROM = datetime.datetime(2026, 12, 5, 20, 12).timestamp()  # tutorial starts are recorded from this restart on
 
 
 def when(t) -> str:
