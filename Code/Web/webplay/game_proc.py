@@ -42,6 +42,12 @@ def _run(conn) -> None:
     from .dealing import CREDIT, deal
     from keyforge.config import GameConfig
     from keyforge.game import Game
+    from keyforge import vm
+
+    # The compiled engine too, now, not when the first game starts: loaded later, it would be checked against the
+    # source on disk while the source modules already in memory may be older (an engine edit while this spare
+    # waited mixed the two and crashed games: "steps has no attribute add_to_pool").
+    vm.load_compiled()
 
     lock = threading.Lock()
 
