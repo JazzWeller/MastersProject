@@ -8,7 +8,7 @@ called as `routine(_kfF=frame, _sent=sent)` it resumes a frame.
 # fmt: off
 # flake8: noqa
 SOURCE = 'keyforge/effects/named/mars.py'
-SOURCE_SHA256 = 'ca6acc1b516df0c1d014bdb98d9ea17eb6eedf1f3403f92e2f87964136e8a6c8'
+SOURCE_SHA256 = '57bf346b39cf3c97767b2f8aa8fd9c432570750b408409583cfdde504975a104'
 
 # Placeholder defaults: the loader rebuilds every function here in the source module's globals,
 # with the original function's own defaults.

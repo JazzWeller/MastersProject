@@ -29,14 +29,20 @@ def shortfall(game, source, reason: str, short: str = "") -> None:
     game.log.add("shortfall", card=name, iid=iid, player=controller, reason=reason, short=short)
 
 
-def gain(game, player, amount: int) -> bool:
+def gain(game, player, amount: int, log: bool = True) -> bool:
+    """Adds `amount` Æmber to `player`'s pool, unless a replacement takes it
+    first (Ether Spider: "each Æ that would be added to your opponent's pool
+    is captured instead"). Every way Æmber enters a pool goes through here:
+    a card's "gain", a reap, a bonus icon, a toll. `log=False` is for those
+    whose own event already says so (a reap, a play)."""
     if amount <= 0:
         return False
     for e in game.active_effects.insteads_for("aember_gain"):
         if e.handler(game, player, amount):
             return True
     player.aember += amount
-    game.log.add("gain", player=player.id, amount=amount)
+    if log:
+        game.log.add("gain", player=player.id, amount=amount)
     return True
 
 

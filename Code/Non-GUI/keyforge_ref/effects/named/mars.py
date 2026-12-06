@@ -516,7 +516,7 @@ def ether_spider_register(game, card):
         if player is not opponent:
             return False
         card.aember_captured += amount
-        g.log.add("capture", card=card.name, iid=card.instance_id, amount=amount)
+        g.log.add("capture", card=card.name, iid=card.instance_id, amount=amount, instead_of=player.id)
         return True
 
     game.active_effects.add(InsteadEffect(card, card.controller, "aember_gain", handler))

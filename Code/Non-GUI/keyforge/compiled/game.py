@@ -8,7 +8,7 @@ called as `routine(_kfF=frame, _sent=sent)` it resumes a frame.
 # fmt: off
 # flake8: noqa
 SOURCE = 'keyforge/game.py'
-SOURCE_SHA256 = '5123ee416e6360b18884a8536d2534cc3f861c9b816233c36d5de9bc2ce7f1d7'
+SOURCE_SHA256 = '8d9bb232a8cf31f899f00ceb5ff6a5c65087af2f5fc2e313b875c33c49228853'
 
 # Placeholder defaults: the loader rebuilds every function here in the source module's globals,
 # with the original function's own defaults.
@@ -807,7 +807,7 @@ def _kfmk_Game__pay_forge_cost(_kfN, _kfR):
 
 def _kfmk_Game__pay_and_forge_key(_kfN, _kfR):
   def _kfr_Game__pay_and_forge_key(self=_kf_U, pid=_kf_U, cost=_kf_U, source=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:1463 Game._pay_and_forge_key
+    # game.py:1466 Game._pay_and_forge_key
     if _kfF is None:  # a fresh call: Python bound the arguments
         ok = player = _kf_U
         _pc = 0
@@ -857,7 +857,7 @@ def _kfmk_Game__pay_and_forge_key(_kfN, _kfR):
 
 def _kfmk_Game_forge_key(_kfN, _kfR):
   def _kfr_Game_forge_key(self=_kf_U, pid=_kf_U, cost_modifier=_kf_U, source=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:1480 Game.forge_key
+    # game.py:1483 Game.forge_key
     if _kfF is None:  # a fresh call: Python bound the arguments
         cost = ok = player = _kf_U
         _pc = 0
@@ -891,7 +891,7 @@ def _kfmk_Game_forge_key(_kfN, _kfR):
 
 def _kfmk_Game__resolve_action(_kfN, _kfR):
   def _kfr_Game__resolve_action(self=_kf_U, pid=_kf_U, action=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:1781 Game._resolve_action
+    # game.py:1784 Game._resolve_action
     if _kfF is None:  # a fresh call: Python bound the arguments
         _pc = 0
     else:  # resuming a suspended frame
@@ -992,7 +992,7 @@ def _kfmk_Game__resolve_action(_kfN, _kfR):
 
 def _kfmk_Game__discard_card(_kfN, _kfR):
   def _kfr_Game__discard_card(self=_kf_U, pid=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:1795 Game._discard_card
+    # game.py:1798 Game._discard_card
     if _kfF is None:  # a fresh call: Python bound the arguments
         player = _kf_U
         _pc = 0
@@ -1024,7 +1024,7 @@ def _kfmk_Game__discard_card(_kfN, _kfR):
 
 def _kfmk_Game__choose_flank(_kfN, _kfR):
   def _kfr_Game__choose_flank(self=_kf_U, pid=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:1805 Game._choose_flank
+    # game.py:1808 Game._choose_flank
     if _kfF is None:  # a fresh call: Python bound the arguments
         choice = player = _kf_U
         _pc = 0
@@ -1055,7 +1055,7 @@ def _kfmk_Game__choose_flank(_kfN, _kfR):
 
 def _kfmk_Game__play_card(_kfN, _kfR):
   def _kfr_Game__play_card(self=_kf_U, pid=_kf_U, card=_kf_U, from_deck_top=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:1824 Game._play_card
+    # game.py:1827 Game._play_card
     if _kfF is None:  # a fresh call: Python bound the arguments
         amount = cdef = choice = enters_ready = first_creature_this_turn = flank = host = house = player = receiver_pid = targets = toll = _kf_U
         _pc = 0
@@ -1145,7 +1145,7 @@ def _kfmk_Game__play_card(_kfN, _kfR):
             if toll is not None:
                 amount, receiver_pid = toll
                 player.aember -= amount
-                self.players[receiver_pid].aember += amount
+                steps.gain(self, self.players[receiver_pid], amount, log=False)
                 self.log.add('pay', player=pid, amount=amount, card=card.name, iid=card.instance_id, to_player=receiver_pid)
     if (not _pc and (card.type == CardType.CREATURE)) or 3 <= _pc <= 4:
         if not _pc:
@@ -1162,7 +1162,7 @@ def _kfmk_Game__play_card(_kfN, _kfR):
             if cdef.register_passive:
                 cdef.register_passive(self, card)
             if card.aember_on_play:
-                player.aember += card.aember_on_play
+                steps.gain(self, player, card.aember_on_play, log=False)
         if not _pc:
             _sent = (_kfgm__fire_event(self, 'creature_entered_play', {'card': card}) if type(self) is _kfGame else _kf_step(self._fire_event)('creature_entered_play', {'card': card}))
             if type(_sent) is _kf_S:
@@ -1199,7 +1199,7 @@ def _kfmk_Game__play_card(_kfN, _kfR):
                 if cdef.register_passive:
                     cdef.register_passive(self, card)
                 if card.aember_on_play:
-                    player.aember += card.aember_on_play
+                    steps.gain(self, player, card.aember_on_play, log=False)
             if not _pc:
                 _sent = (_kfgm__play_resolution(self, card) if type(self) is _kfGame else _kf_step(self._play_resolution)(card))
                 if type(_sent) is _kf_S:
@@ -1237,7 +1237,7 @@ def _kfmk_Game__play_card(_kfN, _kfR):
                         _pc = 0
                 if not _pc:
                     if card.aember_on_play:
-                        player.aember += card.aember_on_play
+                        steps.gain(self, player, card.aember_on_play, log=False)
                 if not _pc:
                     _sent = (_kfgm__run_play_trigger_check(self, card) if type(self) is _kfGame else _kf_step(self._run_play_trigger_check)(card))
                     if type(_sent) is _kf_S:
@@ -1254,7 +1254,7 @@ def _kfmk_Game__play_card(_kfN, _kfR):
             elif not _pc or _pc == 8:
                 if not _pc:
                     if card.aember_on_play:
-                        player.aember += card.aember_on_play
+                        steps.gain(self, player, card.aember_on_play, log=False)
                 if not _pc:
                     _sent = (_kfgm__play_resolution(self, card) if type(self) is _kfGame else _kf_step(self._play_resolution)(card))
                     if type(_sent) is _kf_S:
@@ -1290,7 +1290,7 @@ def _kfmk_Game__play_card(_kfN, _kfR):
 
 def _kfmk_Game__play_resolution(_kfN, _kfR):
   def _kfr_Game__play_resolution(self=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:1968 Game._play_resolution
+    # game.py:1971 Game._play_resolution
     if _kfF is None:  # a fresh call: Python bound the arguments
         order = pre_existing = step_name = _kfs0 = _kfi1 = _kf_U
         _pc = 0
@@ -1359,7 +1359,7 @@ def _kfmk_Game__play_resolution(_kfN, _kfR):
 
 def _kfmk_Game__run_play_trigger_check(_kfN, _kfR):
   def _kfr_Game__run_play_trigger_check(self=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:1992 Game._run_play_trigger_check
+    # game.py:1995 Game._run_play_trigger_check
     if _kfF is None:  # a fresh call: Python bound the arguments
         event_player = ordered = trig = triggers = _kfs0 = _kfi1 = _kf_U
         _pc = 0
@@ -1415,7 +1415,7 @@ def _kfmk_Game__run_play_trigger_check(_kfN, _kfR):
 
 def _kfmk_Game_play_card_from_deck_top(_kfN, _kfR):
   def _kfr_Game_play_card_from_deck_top(self=_kf_U, player=_kf_U, top_card=_kf_U, ignore_house=_kf_U, source=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2010 Game.play_card_from_deck_top
+    # game.py:2013 Game.play_card_from_deck_top
     if _kfF is None:  # a fresh call: Python bound the arguments
         ok = reason = _kf_U
         _pc = 0
@@ -1450,7 +1450,7 @@ def _kfmk_Game_play_card_from_deck_top(_kfN, _kfR):
 
 def _kfmk_Game__use_action(_kfN, _kfR):
   def _kfr_Game__use_action(self=_kf_U, pid=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2075 Game._use_action
+    # game.py:2078 Game._use_action
     if _kfF is None:  # a fresh call: Python bound the arguments
         effect = player = _kf_U
         _pc = 0
@@ -1500,7 +1500,7 @@ def _kfmk_Game__use_action(_kfN, _kfR):
 
 def _kfmk_Game__use_omni(_kfN, _kfR):
   def _kfr_Game__use_omni(self=_kf_U, pid=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2089 Game._use_omni
+    # game.py:2092 Game._use_omni
     if _kfF is None:  # a fresh call: Python bound the arguments
         player = _kf_U
         _pc = 0
@@ -1549,12 +1549,12 @@ def _kfmk_Game__use_omni(_kfN, _kfR):
 
 def _kfmk_Game__reap(_kfN, _kfR):
   def _kfr_Game__reap(self=_kf_U, pid=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2102 Game._reap
+    # game.py:2105 Game._reap
     if _kfF is None:  # a fresh call: Python bound the arguments
-        cdef = extra = player = _kfs0 = _kfi1 = _kf_U
+        amount = cdef = extra = player = _kfs0 = _kfi1 = _kf_U
         _pc = 0
     else:  # resuming a suspended frame
-        (self, pid, card, cdef, extra, player, _kfs0, _kfi1,) = _kfF.L
+        (self, pid, card, amount, cdef, extra, player, _kfs0, _kfi1,) = _kfF.L
         _pc = _kfF.pc
     if not _pc:
         player = self.players[pid]
@@ -1565,18 +1565,24 @@ def _kfmk_Game__reap(_kfN, _kfR):
         player.used_this_turn[card.name] = player.used_this_turn.get(card.name, 0) + 1
         if player.get_reap_gain_becomes_steal(self):
             steps.steal(self, self.players[3 - pid], player, 1, source=card)
+            amount = 0
         else:
-            player.aember += 1
-        self.log.add('reap', player=pid, card=card.name, iid=card.instance_id)
+            amount = player.aember
+            steps.gain(self, player, 1, log=False)
+            amount = player.aember - amount
+        if amount:
+            self.log.add('reap', player=pid, card=card.name, iid=card.instance_id)
+        else:
+            self.log.add('reap', player=pid, card=card.name, iid=card.instance_id, aember=0)
     if not _pc:
         _sent = (_kfgm__fire_event(self, 'reap_resolved', {'card': card}) if type(self) is _kfGame else _kf_step(self._fire_event)('reap_resolved', {'card': card}))
         if type(_sent) is _kf_S:
             if _kfF is None:
-                _kfF = _kf_Frame(_kfR, [self, pid, card, cdef, extra, player, _kfs0, _kfi1])
+                _kfF = _kf_Frame(_kfR, [self, pid, card, amount, cdef, extra, player, _kfs0, _kfi1])
                 _kfF.pc = 1
                 _sent.frames.append(_kfF)
             else:
-                _kfF.L = [self, pid, card, cdef, extra, player, _kfs0, _kfi1]
+                _kfF.L = [self, pid, card, amount, cdef, extra, player, _kfs0, _kfi1]
                 _kfF.pc = 1
             return _sent
     elif _pc == 1:
@@ -1588,11 +1594,11 @@ def _kfmk_Game__reap(_kfN, _kfR):
             _sent = (_kfgm__caused(self, card, cdef.on_reap, card) if type(self) is _kfGame else _kf_step(self._caused)(card, cdef.on_reap, card))
             if type(_sent) is _kf_S:
                 if _kfF is None:
-                    _kfF = _kf_Frame(_kfR, [self, pid, card, cdef, extra, player, _kfs0, _kfi1])
+                    _kfF = _kf_Frame(_kfR, [self, pid, card, amount, cdef, extra, player, _kfs0, _kfi1])
                     _kfF.pc = 2
                     _sent.frames.append(_kfF)
                 else:
-                    _kfF.L = [self, pid, card, cdef, extra, player, _kfs0, _kfi1]
+                    _kfF.L = [self, pid, card, amount, cdef, extra, player, _kfs0, _kfi1]
                     _kfF.pc = 2
                 return _sent
         elif _pc == 2:
@@ -1608,11 +1614,11 @@ def _kfmk_Game__reap(_kfN, _kfR):
             _sent = (_kfgm__caused(self, card, extra, card) if type(self) is _kfGame else _kf_step(self._caused)(card, extra, card))
             if type(_sent) is _kf_S:
                 if _kfF is None:
-                    _kfF = _kf_Frame(_kfR, [self, pid, card, cdef, extra, player, _kfs0, _kfi1])
+                    _kfF = _kf_Frame(_kfR, [self, pid, card, amount, cdef, extra, player, _kfs0, _kfi1])
                     _kfF.pc = 3
                     _sent.frames.append(_kfF)
                 else:
-                    _kfF.L = [self, pid, card, cdef, extra, player, _kfs0, _kfi1]
+                    _kfF.L = [self, pid, card, amount, cdef, extra, player, _kfs0, _kfi1]
                     _kfF.pc = 3
                 return _sent
         elif _pc == 3:
@@ -1623,7 +1629,7 @@ def _kfmk_Game__reap(_kfN, _kfR):
 
 def _kfmk_Game__fight(_kfN, _kfR):
   def _kfr_Game__fight(self=_kf_U, pid=_kf_U, attacker=_kf_U, exclude=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2121 Game._fight
+    # game.py:2130 Game._fight
     if _kfF is None:  # a fresh call: Python bound the arguments
         assault_n = attack_power = attacker_keywords = before = c = cdef = choice = destroyed = dmg_target = extra = hazardous_n = hit = hits = player = skip_fight = survivor = target = target_keywords = targets = victim = _kfs0 = _kfi1 = _kf_U
         _pc = 0
@@ -1890,7 +1896,7 @@ def _kfmk_Game__fight(_kfN, _kfR):
 
 def _kfmk_Game_use_creature_ability(_kfN, _kfR):
   def _kfr_Game_use_creature_ability(self=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2278 Game.use_creature_ability
+    # game.py:2287 Game.use_creature_ability
     if _kfF is None:  # a fresh call: Python bound the arguments
         choice = kind = only_fight = options = pid = player = _kf_U
         _pc = 0
@@ -1999,7 +2005,7 @@ def _kfmk_Game_use_creature_ability(_kfN, _kfR):
 
 def _kfmk_Game_ready_and_fight(_kfN, _kfR):
   def _kfr_Game_ready_and_fight(self=_kf_U, card=_kf_U, exclude=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2317 Game.ready_and_fight
+    # game.py:2326 Game.ready_and_fight
     if _kfF is None:  # a fresh call: Python bound the arguments
         pid = player = _kf_U
         _pc = 0
@@ -2034,7 +2040,7 @@ def _kfmk_Game_ready_and_fight(_kfN, _kfR):
 
 def _kfmk_Game_check_destroyed(_kfN, _kfR):
   def _kfr_Game_check_destroyed(self=_kf_U, cards=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2337 Game.check_destroyed
+    # game.py:2346 Game.check_destroyed
     if _kfF is None:  # a fresh call: Python bound the arguments
         c = destroyed = to_destroy = _kf_U
         _pc = 0
@@ -2075,7 +2081,7 @@ def _kfmk_Game_check_destroyed(_kfN, _kfR):
 
 def _kfmk_Game_destroy_cards(_kfN, _kfR):
   def _kfr_Game_destroy_cards(self=_kf_U, cards=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2408 Game.destroy_cards
+    # game.py:2417 Game.destroy_cards
     if _kfF is None:  # a fresh call: Python bound the arguments
         _ = also_destroyed = batch = c = e = extra = insteads = intercepted = item = ordered = survivors = to_resolve = _kfs0 = _kfi1 = _kfs2 = _kfi3 = _kf_U
         _pc = 0
@@ -2194,7 +2200,7 @@ def _kfmk_Game_destroy_cards(_kfN, _kfR):
 
 def _kfmk_Game__caused(_kfN, _kfR):
   def _kfr_Game__caused(self=_kf_U, source=_kf_U, fn=_kf_U, a=_kf_U, b=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2472 Game._caused
+    # game.py:2481 Game._caused
     if _kfF is None:  # a fresh call: Python bound the arguments
         _kfxe = None
         _pc = 0
@@ -2251,7 +2257,7 @@ def _kfmk_Game__caused(_kfN, _kfR):
 
 def _kfmk_Game__fire_event(_kfN, _kfR):
   def _kfr_Game__fire_event(self=_kf_U, event_name=_kf_U, event_data=_kf_U, exclude_sources=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2487 Game._fire_event
+    # game.py:2496 Game._fire_event
     if _kfF is None:  # a fresh call: Python bound the arguments
         ordered = trig = triggers = _kfs0 = _kfi1 = _kf_U
         _pc = 0
@@ -2308,7 +2314,7 @@ def _kfmk_Game__fire_event(_kfN, _kfR):
 
 def _kfmk_Game_take_control(_kfN, _kfR):
   def _kfr_Game_take_control(self=_kf_U, card=_kf_U, new_pid=_kf_U, until_source=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2614 Game.take_control
+    # game.py:2623 Game.take_control
     if _kfF is None:  # a fresh call: Python bound the arguments
         flank = new_area = old_area = old_pid = _kf_U
         _pc = 0
@@ -2358,7 +2364,7 @@ def _kfmk_Game_take_control(_kfN, _kfR):
 
 def _kfmk_Game_use_artifact_ability(_kfN, _kfR):
   def _kfr_Game_use_artifact_ability(self=_kf_U, card=_kf_U, as_pid=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # game.py:2648 Game.use_artifact_ability
+    # game.py:2657 Game.use_artifact_ability
     if _kfF is None:  # a fresh call: Python bound the arguments
         ability = as_player = is_omni = original_controller = toll = _kf_U
         _kfxe = None
@@ -2445,25 +2451,25 @@ ROUTINES = [
     ('Game._choose_house_step', 1350, _kfmk_Game__choose_house_step, ('self', 'pid', 'c', 'cannot', 'forced', 'house', 'options', 'player'), (), (), {1: 1365, 2: 1371}, None, {1: 'decision', 2: 'self._fire_event'}, {1: (('step', 'self.get_effective_house', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('pause', 'self._fire_event', ('house_chosen', '?'), ())), 2: ()}),
     ('Game._cleanup_turn', 1384, _kfmk_Game__cleanup_turn, ('self', 'pid', 'c', 'cleanups', 'iid', 'operation', 'p', 'player', 'viewer'), (), (), {1: 1386}, None, {1: 'self._fire_event'}, {1: ()}),
     ('Game._pay_forge_cost', 1422, _kfmk_Game__pay_forge_cost, ('self', 'pid', 'cost', 'c', 'order', 'player', 'remaining', 'shortfall_amt', 'sources', 'take'), (), (), {1: 1436}, None, {1: 'self.order_effects'}, {1: (('step', 'self._credit_forge_payment', ('?', '?'), ()),)}),
-    ('Game._pay_and_forge_key', 1463, _kfmk_Game__pay_and_forge_key, ('self', 'pid', 'cost', 'source', 'ok', 'player'), (), (), {1: 1466, 2: 1475}, None, {1: 'self._pay_forge_cost', 2: 'self._fire_event'}, {1: (('pause', 'self._fire_event', ('key_forged', '?'), ()),), 2: ()}),
-    ('Game.forge_key', 1480, _kfmk_Game_forge_key, ('self', 'pid', 'cost_modifier', 'source', 'cost', 'ok', 'player'), (), (), {1: 1489}, None, {1: 'self._pay_and_forge_key'}, {1: (('step', 'steps.shortfall', ('?', '?', '?', 'Not enough Æmber'), ()),)}),
-    ('Game._resolve_action', 1781, _kfmk_Game__resolve_action, ('self', 'pid', 'action'), (), (), {1: 1783, 2: 1785, 3: 1787, 4: 1789, 5: 1791, 6: 1793}, None, {1: 'self._play_card', 2: 'self._discard_card', 3: 'self._use_action', 4: 'self._use_omni', 5: 'self._reap', 6: 'self._fight'}, {1: (), 2: (), 3: (), 4: (), 5: (), 6: ()}),
-    ('Game._discard_card', 1795, _kfmk_Game__discard_card, ('self', 'pid', 'card', 'player'), (), (), {1: 1801}, None, {1: 'self._fire_event'}, {1: ()}),
-    ('Game._choose_flank', 1805, _kfmk_Game__choose_flank, ('self', 'pid', 'choice', 'player'), (), (), {1: 1809}, None, {1: 'decision'}, {1: ()}),
-    ('Game._play_card', 1824, _kfmk_Game__play_card, ('self', 'pid', 'card', 'from_deck_top', 'amount', 'cdef', 'choice', 'enters_ready', 'first_creature_this_turn', 'flank', 'host', 'house', 'player', 'receiver_pid', 'targets', 'toll'), (), (), {1: 1863, 2: 1866, 3: 1922, 4: 1923, 5: 1935, 6: 1950, 7: 1953, 8: 1957, 9: 1965}, None, {1: 'self._choose_flank', 2: 'self.choose_cards', 3: 'self._fire_event', 4: 'self._play_resolution', 5: 'self._play_resolution', 6: 'cdef.on_play', 7: 'self._run_play_trigger_check', 8: 'self._play_resolution', 9: 'self._fire_event'}, {1: (('step', 'self.get_effective_house', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('pause', 'self._fire_event', ('creature_entered_play', '?'), ()), ('pause', 'self._play_resolution', ('?',), ()), ('step', 'self.get_effective_house', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('pause', 'self._play_resolution', ('?',), ()), ('pause', 'cdef.on_play', ('?', '?'), ()), ('pause', 'self._run_play_trigger_check', ('?',), ()), ('pause', 'self._play_resolution', ('?',), ()), ('step', 'self._card_is_somewhere', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 2: (('step', 'self.get_effective_house', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('pause', 'self._fire_event', ('creature_entered_play', '?'), ()), ('pause', 'self._play_resolution', ('?',), ()), ('step', 'self.get_effective_house', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('pause', 'self._play_resolution', ('?',), ()), ('pause', 'cdef.on_play', ('?', '?'), ()), ('pause', 'self._run_play_trigger_check', ('?',), ()), ('pause', 'self._play_resolution', ('?',), ()), ('step', 'self._card_is_somewhere', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 3: (('pause', 'self._play_resolution', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 4: (('pause', 'self._fire_event', ('any_card_played', '?'), ()),), 5: (('pause', 'self._fire_event', ('any_card_played', '?'), ()),), 6: (('pause', 'self._run_play_trigger_check', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 7: (('pause', 'self._fire_event', ('any_card_played', '?'), ()),), 8: (('step', 'self._card_is_somewhere', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 9: ()}),
-    ('Game._play_resolution', 1968, _kfmk_Game__play_resolution, ('self', 'card', 'order', 'pre_existing', 'step_name', '_kfs0', '_kfi1'), (), (), {1: 1980, 2: 1988, 3: 1990}, None, {1: 'self.order_effects', 2: 'self._caused', 3: 'self._run_play_trigger_check'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._run_play_trigger_check', ('?',), ())), 2: (('loop', 1985), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._run_play_trigger_check', ('?',), ())), 3: (('loop', 1985), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._run_play_trigger_check', ('?',), ()))}),
-    ('Game._run_play_trigger_check', 1992, _kfmk_Game__run_play_trigger_check, ('self', 'card', 'event_player', 'ordered', 'trig', 'triggers', '_kfs0', '_kfi1'), (), (), {1: 2002, 2: 2008}, None, {1: 'self.order_effects', 2: 'self._caused'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()),), 2: (('loop', 2007), ('pause', 'self._caused', ('?', '?', '?'), ()))}),
-    ('Game.play_card_from_deck_top', 2010, _kfmk_Game_play_card_from_deck_top, ('self', 'player', 'top_card', 'ignore_house', 'source', 'ok', 'reason'), (), (), {1: 2013}, None, {1: 'self._play_card'}, {1: (('step', 'steps.shortfall', ('?', '?', '?', '?'), ()),)}),
-    ('Game._use_action', 2075, _kfmk_Game__use_action, ('self', 'pid', 'card', 'effect', 'player'), (), (), {1: 2085, 2: 2087}, None, {1: 'self._caused', 2: 'self._fire_event'}, {1: (('pause', 'self._fire_event', ('artifact_used', '?'), ()),), 2: ()}),
-    ('Game._use_omni', 2089, _kfmk_Game__use_omni, ('self', 'pid', 'card', 'player'), (), (), {1: 2098, 2: 2100}, None, {1: 'self._caused', 2: 'self._fire_event'}, {1: (('pause', 'self._fire_event', ('artifact_used', '?'), ()),), 2: ()}),
-    ('Game._reap', 2102, _kfmk_Game__reap, ('self', 'pid', 'card', 'cdef', 'extra', 'player', '_kfs0', '_kfi1'), (), (), {1: 2114, 2: 2117, 3: 2119}, None, {1: 'self._fire_event', 2: 'self._caused', 3: 'self._caused'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 2: (('pause', 'self._caused', ('?', '?', '?'), ()),), 3: (('loop', 2118), ('pause', 'self._caused', ('?', '?', '?'), ()))}),
-    ('Game._fight', 2121, _kfmk_Game__fight, ('self', 'pid', 'attacker', 'exclude', 'assault_n', 'attack_power', 'attacker_keywords', 'before', 'c', 'cdef', 'choice', 'destroyed', 'dmg_target', 'extra', 'hazardous_n', 'hit', 'hits', 'player', 'skip_fight', 'survivor', 'target', 'target_keywords', 'targets', 'victim', '_kfs0', '_kfi1'), (), (), {1: 2145, 2: 2152, 3: 2167, 4: 2169, 5: 2179, 6: 2180, 7: 2189, 8: 2198, 9: 2249, 10: 2266, 11: 2273, 12: 2275}, None, {1: 'self._fire_event', 2: 'self.choose_cards', 3: 'self._fire_event', 4: 'self.check_destroyed', 5: 'self._caused', 6: 'self.check_destroyed', 7: 'self.check_destroyed', 8: 'self.check_destroyed', 9: 'self.check_destroyed', 10: 'self._caused', 11: 'self._caused', 12: 'self._caused'}, {1: (('step', 'self.legal_fight_targets', ('?', '?'), ()), ('pause', 'self.choose_cards', ('?', '?', '?', 1, 1), (('source_card', '?'), ('intent', 'DecisionIntent.FIGHT_TARGET'), ('affects', 'Affects.ENEMY'))), ('pause', 'self._fire_event', ('fight_resolved', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 2: (('pause', 'self._fire_event', ('fight_resolved', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 3: (('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 4: (('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 5: (('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 6: (('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 7: (('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 8: (('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 9: (('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 10: (('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 11: (('pause', 'self._caused', ('?', '?', '?'), ()),), 12: (('loop', 2274), ('pause', 'self._caused', ('?', '?', '?'), ()))}),
-    ('Game.use_creature_ability', 2278, _kfmk_Game_use_creature_ability, ('self', 'card', 'choice', 'kind', 'only_fight', 'options', 'pid', 'player'), (), (), {1: 2290, 2: 2303, 3: 2311, 4: 2313, 5: 2315}, None, {1: 'self._reap', 2: 'self.choose_cards', 3: 'self._reap', 4: 'self._fight', 5: 'self._use_action'}, {1: (('step', 'self.legal_fight_targets', ('?',), ()), ('pause', 'self.choose_cards', ('?', '?', '?', 1, 1), (('source_card', '?'), ('intent', 'DecisionIntent.MODE'), ('affects', 'Affects.NONE'))), ('pause', 'self._reap', ('?', '?'), ()), ('pause', 'self._fight', ('?', '?'), ()), ('pause', 'self._use_action', ('?', '?'), ())), 2: (('pause', 'self._reap', ('?', '?'), ()), ('pause', 'self._fight', ('?', '?'), ()), ('pause', 'self._use_action', ('?', '?'), ())), 3: (), 4: (), 5: ()}),
-    ('Game.ready_and_fight', 2317, _kfmk_Game_ready_and_fight, ('self', 'card', 'exclude', 'pid', 'player'), (), (), {1: 2333}, None, {1: 'self._fight'}, {1: ()}),
-    ('Game.check_destroyed', 2337, _kfmk_Game_check_destroyed, ('self', 'cards', 'c', 'destroyed', 'to_destroy'), (), (), {1: 2352}, None, {1: 'self.destroy_cards'}, {1: ()}),
-    ('Game.destroy_cards', 2408, _kfmk_Game_destroy_cards, ('self', 'cards', '_', 'also_destroyed', 'batch', 'c', 'e', 'extra', 'insteads', 'intercepted', 'item', 'ordered', 'survivors', 'to_resolve', '_kfs0', '_kfi1', '_kfs2', '_kfi3'), (), (), {1: 2448, 2: 2456, 3: 2458, 4: 2467}, None, {1: 'self.order_effects', 2: 'self._caused', 3: 'self._caused', 4: 'self._fire_event'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._fire_event', ('creature_destroyed', '?'), (('exclude_sources', '?'),)), ('step', 'self._move_destroyed_card', ('?',), ())), 2: (('loop', 2453), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._fire_event', ('creature_destroyed', '?'), (('exclude_sources', '?'),)), ('step', 'self._move_destroyed_card', ('?',), ())), 3: (('loop', 2453), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._fire_event', ('creature_destroyed', '?'), (('exclude_sources', '?'),)), ('step', 'self._move_destroyed_card', ('?',), ())), 4: (('loop', 2465), ('pause', 'self._fire_event', ('creature_destroyed', '?'), (('exclude_sources', '?'),)), ('step', 'self._move_destroyed_card', ('?',), ()))}),
-    ('Game._caused', 2472, _kfmk_Game__caused, ('self', 'source', 'fn', 'a', 'b', '_kfxe'), (), (), {1: 2481, 2: 2483}, (5, (1, 2)), {1: 'fn', 2: 'fn'}, {1: (), 2: ()}),
-    ('Game._fire_event', 2487, _kfmk_Game__fire_event, ('self', 'event_name', 'event_data', 'exclude_sources', 'ordered', 'trig', 'triggers', '_kfs0', '_kfi1'), (), (), {1: 2498, 2: 2502}, None, {1: 'self.order_effects', 2: 'self._caused'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()),), 2: (('loop', 2501), ('pause', 'self._caused', ('?', '?', '?'), ()))}),
-    ('Game.take_control', 2614, _kfmk_Game_take_control, ('self', 'card', 'new_pid', 'until_source', 'flank', 'new_area', 'old_area', 'old_pid'), (), (), {1: 2633}, None, {1: 'self._choose_flank'}, {1: ()}),
-    ('Game.use_artifact_ability', 2648, _kfmk_Game_use_artifact_ability, ('self', 'card', 'as_pid', 'ability', 'as_player', 'is_omni', 'original_controller', 'toll', '_kfxe'), (), (), {1: 2683, 2: 2687}, (8, (1,)), {1: 'self._caused', 2: 'self._fire_event'}, {1: (('pause', 'self._fire_event', ('artifact_used', '?'), ()),), 2: ()}),
+    ('Game._pay_and_forge_key', 1466, _kfmk_Game__pay_and_forge_key, ('self', 'pid', 'cost', 'source', 'ok', 'player'), (), (), {1: 1469, 2: 1478}, None, {1: 'self._pay_forge_cost', 2: 'self._fire_event'}, {1: (('pause', 'self._fire_event', ('key_forged', '?'), ()),), 2: ()}),
+    ('Game.forge_key', 1483, _kfmk_Game_forge_key, ('self', 'pid', 'cost_modifier', 'source', 'cost', 'ok', 'player'), (), (), {1: 1492}, None, {1: 'self._pay_and_forge_key'}, {1: (('step', 'steps.shortfall', ('?', '?', '?', 'Not enough Æmber'), ()),)}),
+    ('Game._resolve_action', 1784, _kfmk_Game__resolve_action, ('self', 'pid', 'action'), (), (), {1: 1786, 2: 1788, 3: 1790, 4: 1792, 5: 1794, 6: 1796}, None, {1: 'self._play_card', 2: 'self._discard_card', 3: 'self._use_action', 4: 'self._use_omni', 5: 'self._reap', 6: 'self._fight'}, {1: (), 2: (), 3: (), 4: (), 5: (), 6: ()}),
+    ('Game._discard_card', 1798, _kfmk_Game__discard_card, ('self', 'pid', 'card', 'player'), (), (), {1: 1804}, None, {1: 'self._fire_event'}, {1: ()}),
+    ('Game._choose_flank', 1808, _kfmk_Game__choose_flank, ('self', 'pid', 'choice', 'player'), (), (), {1: 1812}, None, {1: 'decision'}, {1: ()}),
+    ('Game._play_card', 1827, _kfmk_Game__play_card, ('self', 'pid', 'card', 'from_deck_top', 'amount', 'cdef', 'choice', 'enters_ready', 'first_creature_this_turn', 'flank', 'host', 'house', 'player', 'receiver_pid', 'targets', 'toll'), (), (), {1: 1866, 2: 1869, 3: 1925, 4: 1926, 5: 1938, 6: 1953, 7: 1956, 8: 1960, 9: 1968}, None, {1: 'self._choose_flank', 2: 'self.choose_cards', 3: 'self._fire_event', 4: 'self._play_resolution', 5: 'self._play_resolution', 6: 'cdef.on_play', 7: 'self._run_play_trigger_check', 8: 'self._play_resolution', 9: 'self._fire_event'}, {1: (('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('step', 'self.get_effective_house', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('pause', 'self._fire_event', ('creature_entered_play', '?'), ()), ('pause', 'self._play_resolution', ('?',), ()), ('step', 'self.get_effective_house', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('pause', 'self._play_resolution', ('?',), ()), ('pause', 'cdef.on_play', ('?', '?'), ()), ('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('pause', 'self._run_play_trigger_check', ('?',), ()), ('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('pause', 'self._play_resolution', ('?',), ()), ('step', 'self._card_is_somewhere', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 2: (('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('step', 'self.get_effective_house', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('pause', 'self._fire_event', ('creature_entered_play', '?'), ()), ('pause', 'self._play_resolution', ('?',), ()), ('step', 'self.get_effective_house', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('pause', 'self._play_resolution', ('?',), ()), ('pause', 'cdef.on_play', ('?', '?'), ()), ('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('pause', 'self._run_play_trigger_check', ('?',), ()), ('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('pause', 'self._play_resolution', ('?',), ()), ('step', 'self._card_is_somewhere', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 3: (('pause', 'self._play_resolution', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 4: (('pause', 'self._fire_event', ('any_card_played', '?'), ()),), 5: (('pause', 'self._fire_event', ('any_card_played', '?'), ()),), 6: (('step', 'steps.gain', ('?', '?', '?'), (('log', False),)), ('pause', 'self._run_play_trigger_check', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 7: (('pause', 'self._fire_event', ('any_card_played', '?'), ()),), 8: (('step', 'self._card_is_somewhere', ('?',), ()), ('pause', 'self._fire_event', ('any_card_played', '?'), ())), 9: ()}),
+    ('Game._play_resolution', 1971, _kfmk_Game__play_resolution, ('self', 'card', 'order', 'pre_existing', 'step_name', '_kfs0', '_kfi1'), (), (), {1: 1983, 2: 1991, 3: 1993}, None, {1: 'self.order_effects', 2: 'self._caused', 3: 'self._run_play_trigger_check'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._run_play_trigger_check', ('?',), ())), 2: (('loop', 1988), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._run_play_trigger_check', ('?',), ())), 3: (('loop', 1988), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._run_play_trigger_check', ('?',), ()))}),
+    ('Game._run_play_trigger_check', 1995, _kfmk_Game__run_play_trigger_check, ('self', 'card', 'event_player', 'ordered', 'trig', 'triggers', '_kfs0', '_kfi1'), (), (), {1: 2005, 2: 2011}, None, {1: 'self.order_effects', 2: 'self._caused'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()),), 2: (('loop', 2010), ('pause', 'self._caused', ('?', '?', '?'), ()))}),
+    ('Game.play_card_from_deck_top', 2013, _kfmk_Game_play_card_from_deck_top, ('self', 'player', 'top_card', 'ignore_house', 'source', 'ok', 'reason'), (), (), {1: 2016}, None, {1: 'self._play_card'}, {1: (('step', 'steps.shortfall', ('?', '?', '?', '?'), ()),)}),
+    ('Game._use_action', 2078, _kfmk_Game__use_action, ('self', 'pid', 'card', 'effect', 'player'), (), (), {1: 2088, 2: 2090}, None, {1: 'self._caused', 2: 'self._fire_event'}, {1: (('pause', 'self._fire_event', ('artifact_used', '?'), ()),), 2: ()}),
+    ('Game._use_omni', 2092, _kfmk_Game__use_omni, ('self', 'pid', 'card', 'player'), (), (), {1: 2101, 2: 2103}, None, {1: 'self._caused', 2: 'self._fire_event'}, {1: (('pause', 'self._fire_event', ('artifact_used', '?'), ()),), 2: ()}),
+    ('Game._reap', 2105, _kfmk_Game__reap, ('self', 'pid', 'card', 'amount', 'cdef', 'extra', 'player', '_kfs0', '_kfi1'), (), (), {1: 2123, 2: 2126, 3: 2128}, None, {1: 'self._fire_event', 2: 'self._caused', 3: 'self._caused'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 2: (('pause', 'self._caused', ('?', '?', '?'), ()),), 3: (('loop', 2127), ('pause', 'self._caused', ('?', '?', '?'), ()))}),
+    ('Game._fight', 2130, _kfmk_Game__fight, ('self', 'pid', 'attacker', 'exclude', 'assault_n', 'attack_power', 'attacker_keywords', 'before', 'c', 'cdef', 'choice', 'destroyed', 'dmg_target', 'extra', 'hazardous_n', 'hit', 'hits', 'player', 'skip_fight', 'survivor', 'target', 'target_keywords', 'targets', 'victim', '_kfs0', '_kfi1'), (), (), {1: 2154, 2: 2161, 3: 2176, 4: 2178, 5: 2188, 6: 2189, 7: 2198, 8: 2207, 9: 2258, 10: 2275, 11: 2282, 12: 2284}, None, {1: 'self._fire_event', 2: 'self.choose_cards', 3: 'self._fire_event', 4: 'self.check_destroyed', 5: 'self._caused', 6: 'self.check_destroyed', 7: 'self.check_destroyed', 8: 'self.check_destroyed', 9: 'self.check_destroyed', 10: 'self._caused', 11: 'self._caused', 12: 'self._caused'}, {1: (('step', 'self.legal_fight_targets', ('?', '?'), ()), ('pause', 'self.choose_cards', ('?', '?', '?', 1, 1), (('source_card', '?'), ('intent', 'DecisionIntent.FIGHT_TARGET'), ('affects', 'Affects.ENEMY'))), ('pause', 'self._fire_event', ('fight_resolved', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 2: (('pause', 'self._fire_event', ('fight_resolved', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 3: (('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 4: (('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 5: (('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.all_creatures', ('any', '?'), ()), ('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 6: (('step', 'self.get_assault', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 7: (('step', 'self.get_hazardous', ('?',), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 8: (('step', 'self.get_keywords', ('?',), ()), ('step', 'self.get_keywords', ('?',), ()), ('step', 'steps.shortfall', ('?', '?', 'is elusive: the first time it is attacked each turn, no damage is dealt by either creature', 'Elusive: no damage'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_power', ('?',), ()), ('step', 'self.get_fight_damage_bonus', ('?', '?'), ()), ('step', 'steps.deal_damage', ('?', '?', '?'), ()), ('step', 'self.get_power', ('?',), ()), ('pause', 'self.check_destroyed', ('?',), ()), ('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 9: (('pause', 'self._caused', ('?', '?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 10: (('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ())), 11: (('pause', 'self._caused', ('?', '?', '?'), ()),), 12: (('loop', 2283), ('pause', 'self._caused', ('?', '?', '?'), ()))}),
+    ('Game.use_creature_ability', 2287, _kfmk_Game_use_creature_ability, ('self', 'card', 'choice', 'kind', 'only_fight', 'options', 'pid', 'player'), (), (), {1: 2299, 2: 2312, 3: 2320, 4: 2322, 5: 2324}, None, {1: 'self._reap', 2: 'self.choose_cards', 3: 'self._reap', 4: 'self._fight', 5: 'self._use_action'}, {1: (('step', 'self.legal_fight_targets', ('?',), ()), ('pause', 'self.choose_cards', ('?', '?', '?', 1, 1), (('source_card', '?'), ('intent', 'DecisionIntent.MODE'), ('affects', 'Affects.NONE'))), ('pause', 'self._reap', ('?', '?'), ()), ('pause', 'self._fight', ('?', '?'), ()), ('pause', 'self._use_action', ('?', '?'), ())), 2: (('pause', 'self._reap', ('?', '?'), ()), ('pause', 'self._fight', ('?', '?'), ()), ('pause', 'self._use_action', ('?', '?'), ())), 3: (), 4: (), 5: ()}),
+    ('Game.ready_and_fight', 2326, _kfmk_Game_ready_and_fight, ('self', 'card', 'exclude', 'pid', 'player'), (), (), {1: 2342}, None, {1: 'self._fight'}, {1: ()}),
+    ('Game.check_destroyed', 2346, _kfmk_Game_check_destroyed, ('self', 'cards', 'c', 'destroyed', 'to_destroy'), (), (), {1: 2361}, None, {1: 'self.destroy_cards'}, {1: ()}),
+    ('Game.destroy_cards', 2417, _kfmk_Game_destroy_cards, ('self', 'cards', '_', 'also_destroyed', 'batch', 'c', 'e', 'extra', 'insteads', 'intercepted', 'item', 'ordered', 'survivors', 'to_resolve', '_kfs0', '_kfi1', '_kfs2', '_kfi3'), (), (), {1: 2457, 2: 2465, 3: 2467, 4: 2476}, None, {1: 'self.order_effects', 2: 'self._caused', 3: 'self._caused', 4: 'self._fire_event'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._fire_event', ('creature_destroyed', '?'), (('exclude_sources', '?'),)), ('step', 'self._move_destroyed_card', ('?',), ())), 2: (('loop', 2462), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._fire_event', ('creature_destroyed', '?'), (('exclude_sources', '?'),)), ('step', 'self._move_destroyed_card', ('?',), ())), 3: (('loop', 2462), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._caused', ('?', '?', '?'), ()), ('pause', 'self._fire_event', ('creature_destroyed', '?'), (('exclude_sources', '?'),)), ('step', 'self._move_destroyed_card', ('?',), ())), 4: (('loop', 2474), ('pause', 'self._fire_event', ('creature_destroyed', '?'), (('exclude_sources', '?'),)), ('step', 'self._move_destroyed_card', ('?',), ()))}),
+    ('Game._caused', 2481, _kfmk_Game__caused, ('self', 'source', 'fn', 'a', 'b', '_kfxe'), (), (), {1: 2490, 2: 2492}, (5, (1, 2)), {1: 'fn', 2: 'fn'}, {1: (), 2: ()}),
+    ('Game._fire_event', 2496, _kfmk_Game__fire_event, ('self', 'event_name', 'event_data', 'exclude_sources', 'ordered', 'trig', 'triggers', '_kfs0', '_kfi1'), (), (), {1: 2507, 2: 2511}, None, {1: 'self.order_effects', 2: 'self._caused'}, {1: (('pause', 'self._caused', ('?', '?', '?'), ()),), 2: (('loop', 2510), ('pause', 'self._caused', ('?', '?', '?'), ()))}),
+    ('Game.take_control', 2623, _kfmk_Game_take_control, ('self', 'card', 'new_pid', 'until_source', 'flank', 'new_area', 'old_area', 'old_pid'), (), (), {1: 2642}, None, {1: 'self._choose_flank'}, {1: ()}),
+    ('Game.use_artifact_ability', 2657, _kfmk_Game_use_artifact_ability, ('self', 'card', 'as_pid', 'ability', 'as_player', 'is_omni', 'original_controller', 'toll', '_kfxe'), (), (), {1: 2692, 2: 2696}, (8, (1,)), {1: 'self._caused', 2: 'self._fire_event'}, {1: (('pause', 'self._fire_event', ('artifact_used', '?'), ()),), 2: ()}),
 ]

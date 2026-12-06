@@ -164,6 +164,60 @@ class TestAemberFlow(unittest.TestCase):
         self.assertEqual(game.players[2].aember, 0)
         self.assertEqual(spider.aember_captured, 1)
 
+    # Ether Spider catches every way Æmber enters the opponent's pool, not
+    # only a card's "gain" (keyteki's spec: reaping, bonus icons, a toll).
+    # Found in web game 29, where the player's reaps still paid out.
+    def test_ether_spider_captures_the_opponents_reap(self):
+        game = new_game()
+        spider = put_creature(game, 1, "Ether Spider")
+        reaper = put_creature(game, 2, "Troll")
+        game.players[2].aember = 0
+        drive(game._reap(2, reaper))
+        self.assertEqual(game.players[2].aember, 0)
+        self.assertEqual(spider.aember_captured, 1)
+        self.assertEqual(game.log.by_kind["reap"][-1].data["aember"], 0)  # the display shows no "+1"
+        self.assertEqual(game.log.by_kind["capture"][-1].data["instead_of"], 2)  # the log says whose it was
+
+    def test_a_reap_without_ether_spider_still_gains(self):
+        game = new_game()
+        reaper = put_creature(game, 2, "Troll")
+        game.players[2].aember = 0
+        drive(game._reap(2, reaper))
+        self.assertEqual(game.players[2].aember, 1)
+        self.assertNotIn("aember", game.log.by_kind["reap"][-1].data)  # an ordinary reap logs as it always did
+
+    def test_ether_spider_captures_the_opponents_bonus_icons(self):
+        game = new_game()
+        spider = put_creature(game, 1, "Ether Spider")
+        works = make_card("Virtuous Works", 2)  # 3 bonus Æmber, no other effect
+        game.players[2].hand.add(works)
+        game._cards_by_id[works.instance_id] = works
+        game.players[2].aember = 0
+        drive(game._play_card(2, works))
+        self.assertEqual(game.players[2].aember, 0)
+        self.assertEqual(spider.aember_captured, 3)
+
+    def test_ether_spider_captures_a_toll_paid_to_its_opponent(self):
+        game = new_game()
+        p1, p2 = game.players[1], game.players[2]
+        spider = put_creature(game, 1, "Ether Spider")
+        put_creature(game, 2, "Tentacus")
+        art = put_artifact(game, 1, "Library of Babble", exhausted=False)
+        p1.aember, p2.aember = 2, 0
+        game._pay_artifact_use_toll(1, art)
+        self.assertEqual(p1.aember, 1)
+        self.assertEqual(p2.aember, 0)
+        self.assertEqual(spider.aember_captured, 1)
+
+    def test_ether_spider_leaves_its_own_controllers_reap_alone(self):
+        game = new_game()
+        spider = put_creature(game, 1, "Ether Spider")
+        reaper = put_creature(game, 1, "Troll")
+        game.players[1].aember = 0
+        drive(game._reap(1, reaper))
+        self.assertEqual(game.players[1].aember, 1)
+        self.assertEqual(spider.aember_captured, 0)
+
     def test_the_vaultkeeper_stops_a_shadows_steal(self):
         game = new_game()
         put_creature(game, 2, "The Vaultkeeper")

@@ -8,7 +8,7 @@ called as `routine(_kfF=frame, _sent=sent)` it resumes a frame.
 # fmt: off
 # flake8: noqa
 SOURCE = 'keyforge/effects/steps.py'
-SOURCE_SHA256 = '2a50788ce382f325ab29016e1b6aef67576738f0f9dbe278961d4f3080ab6a5c'
+SOURCE_SHA256 = 'e88c8dfd0fa10cfc50e78c88a5de4011301a20c3547a1521db9cdf7d7e671596'
 
 # Placeholder defaults: the loader rebuilds every function here in the source module's globals,
 # with the original function's own defaults.
@@ -17,7 +17,7 @@ _kf_U = None
 
 def _kfmk_discard_from_hand(_kfN, _kfR):
   def _kfr_discard_from_hand(game=_kf_U, player=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # effects/steps.py:145 discard_from_hand
+    # effects/steps.py:151 discard_from_hand
     if _kfF is None:  # a fresh call: Python bound the arguments
         _pc = 0
     else:  # resuming a suspended frame
@@ -48,7 +48,7 @@ def _kfmk_discard_from_hand(_kfN, _kfR):
 
 def _kfmk_discard_random(_kfN, _kfR):
   def _kfr_discard_random(game=_kf_U, player=_kf_U, source=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # effects/steps.py:154 discard_random
+    # effects/steps.py:160 discard_random
     if _kfF is None:  # a fresh call: Python bound the arguments
         card = cards = _kf_U
         _pc = 0
@@ -85,7 +85,7 @@ def _kfmk_discard_random(_kfN, _kfR):
 
 def _kfmk_sacrifice(_kfN, _kfR):
   def _kfr_sacrifice(game=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # effects/steps.py:290 sacrifice
+    # effects/steps.py:296 sacrifice
     if _kfF is None:  # a fresh call: Python bound the arguments
         destroyed = _kf_U
         _pc = 0
@@ -117,7 +117,7 @@ def _kfmk_sacrifice(_kfN, _kfR):
 
 def _kfmk_use_creature(_kfN, _kfR):
   def _kfr_use_creature(game=_kf_U, card=_kf_U, _kfF=None, _sent=None, *, _kf_closure=None):
-    # effects/steps.py:330 use_creature
+    # effects/steps.py:336 use_creature
     if _kfF is None:  # a fresh call: Python bound the arguments
         _pc = 0
     else:  # resuming a suspended frame
@@ -145,8 +145,8 @@ def _kfmk_use_creature(_kfN, _kfR):
 #  line of each resume id, (exception slot, resume ids inside a try region) or None,
 #  what each resume id waits on, the operations still reachable from each resume id)
 ROUTINES = [
-    ('discard_from_hand', 145, _kfmk_discard_from_hand, ('game', 'player', 'card'), (), (), {1: 150}, None, {1: 'game._fire_event'}, {1: ()}),
-    ('discard_random', 154, _kfmk_discard_random, ('game', 'player', 'source', 'card', 'cards'), (), (), {1: 164}, None, {1: 'game._fire_event'}, {1: ()}),
-    ('sacrifice', 290, _kfmk_sacrifice, ('game', 'card', 'destroyed'), (), (), {1: 294}, None, {1: 'game.destroy_cards'}, {1: ()}),
-    ('use_creature', 330, _kfmk_use_creature, ('game', 'card'), (), (), {1: 333}, None, {1: 'game.use_creature_ability'}, {1: ()}),
+    ('discard_from_hand', 151, _kfmk_discard_from_hand, ('game', 'player', 'card'), (), (), {1: 156}, None, {1: 'game._fire_event'}, {1: ()}),
+    ('discard_random', 160, _kfmk_discard_random, ('game', 'player', 'source', 'card', 'cards'), (), (), {1: 170}, None, {1: 'game._fire_event'}, {1: ()}),
+    ('sacrifice', 296, _kfmk_sacrifice, ('game', 'card', 'destroyed'), (), (), {1: 300}, None, {1: 'game.destroy_cards'}, {1: ()}),
+    ('use_creature', 336, _kfmk_use_creature, ('game', 'card'), (), (), {1: 339}, None, {1: 'game.use_creature_ability'}, {1: ()}),
 ]

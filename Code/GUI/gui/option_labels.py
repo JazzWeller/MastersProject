@@ -236,6 +236,8 @@ def describe_log_event(event, viewer: int, spectating: bool = False) -> Optional
         to_txt = who(d["to"]) if spectating else who(d["to"]).lower()
         return f"{who(d['frm'])} lose{s(d['frm'])} {d['amount']} Æmber to {to_txt}."
     if k == "capture":
+        if d.get("instead_of"):  # Ether Spider: Æmber that was on its way to a pool
+            return f"{d['card']} captures {d['amount']} Æmber that would have gone to {whom(d['instead_of'])}."
         return f"{d['card']} captures {d['amount']} Æmber."
     if k == "capture_released":
         return f"{d['card']} leaves play: its {d['amount']} captured Æmber goes to {whom(d['player'])}."

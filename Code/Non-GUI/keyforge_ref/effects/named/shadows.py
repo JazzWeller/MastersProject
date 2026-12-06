@@ -558,7 +558,7 @@ def selwyn_the_fence(game, card):
         source_card.aember_captured -= 1
     else:
         source_card.aember_stored -= 1
-    player.aember += 1
+    steps.gain(game, player, 1, log=False)
     game.log.add("move_aember", player=player.id, card=source_card.name, iid=source_card.instance_id, amount=1, to="pool")
 
 

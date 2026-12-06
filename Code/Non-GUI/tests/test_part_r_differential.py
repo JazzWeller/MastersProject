@@ -40,8 +40,8 @@ class TestDifferential(unittest.TestCase):
         steps_ref = eb.game_mod.steps
         original = steps_ref.gain
 
-        def gain_plus_one(game, player, amount):
-            return original(game, player, amount + 1)
+        def gain_plus_one(game, player, amount, log=True):
+            return original(game, player, amount + 1, log)
 
         steps_ref.gain = gain_plus_one
         try:

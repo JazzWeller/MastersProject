@@ -486,6 +486,7 @@ const Table = (() => {
     async reap(ev) {
       const t = refresh(ev.iid);
       if (!t) return;
+      if (ev.aember === 0) { await pop(t); return; } // captured by Ether Spider, or the reap became a steal
       sound("gain"); burst(at(t), SPARK, 22); floater(at(t), "+1 Æmber", "gold");
       await Promise.all([pop(t), gems(at(t), purse(ev.player || "me"), 1)]);
       aember(ev.player || "me", 1);

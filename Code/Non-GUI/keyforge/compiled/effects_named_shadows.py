@@ -8,7 +8,7 @@ called as `routine(_kfF=frame, _sent=sent)` it resumes a frame.
 # fmt: off
 # flake8: noqa
 SOURCE = 'keyforge/effects/named/shadows.py'
-SOURCE_SHA256 = '6fbfd9e55be82e50c21411b487f42da0e84e6f337ad853873009f4e35d1098b0'
+SOURCE_SHA256 = '4b717b965ad4c182eea1001d2ec28b149a3f271752cb63e898da02aeb1412588'
 
 # Placeholder defaults: the loader rebuilds every function here in the source module's globals,
 # with the original function's own defaults.
@@ -1536,7 +1536,7 @@ def _kfmk_selwyn_the_fence(_kfN, _kfR):
         source_card.aember_captured -= 1
     else:
         source_card.aember_stored -= 1
-    player.aember += 1
+    steps.gain(game, player, 1, log=False)
     game.log.add('move_aember', player=player.id, card=source_card.name, iid=source_card.instance_id, amount=1, to='pool')
     return None
   return _kfr_selwyn_the_fence
@@ -1734,7 +1734,7 @@ ROUTINES = [
     ('faygin', 497, _kfmk_faygin, ('game', 'card', 'choice', 'in_play', 'options', 'player', 'target'), (), (), {1: 509}, None, {1: 'game.choose_cards'}, {1: (('step', 'steps.return_to_hand', ('?', '?'), ()),)}),
     ('magda_the_rat_play', 522, _kfmk_magda_the_rat_play, ('game', 'card'), (), (), {1: 525}, None, {1: 'decision'}, {1: ()}),
     ('nexus', 532, _kfmk_nexus, ('game', 'card', 'choice', 'opponent', 'player', 'targets'), (), (), {1: 542, 2: 546}, None, {1: 'game.choose_cards', 2: 'game.use_artifact_ability'}, {1: (('pause', 'game.use_artifact_ability', ('?', '?'), ()),), 2: ()}),
-    ('selwyn_the_fence', 549, _kfmk_selwyn_the_fence, ('game', 'card', 'choice', 'player', 'source_card', 'sources'), (), (), {1: 555}, None, {1: 'game.choose_cards'}, {1: ()}),
+    ('selwyn_the_fence', 549, _kfmk_selwyn_the_fence, ('game', 'card', 'choice', 'player', 'source_card', 'sources'), (), (), {1: 555}, None, {1: 'game.choose_cards'}, {1: (('step', 'steps.gain', ('?', '?', 1), (('log', False),)),)}),
     ('smiling_ruth', 585, _kfmk_smiling_ruth, ('game', 'card', 'choice', 'opponent', 'player', 'targets'), (), (), {1: 595, 2: 599}, None, {1: 'game.choose_cards', 2: 'game.take_control'}, {1: (('pause', 'game.take_control', ('?', '?'), ()),), 2: ()}),
     ('sneklifter', 602, _kfmk_sneklifter, ('game', 'card', 'choice', 'opponent', 'player', 'target', 'targets'), (), (), {1: 609, 2: 614}, None, {1: 'game.choose_cards', 2: 'game.take_control'}, {1: (('pause', 'game.take_control', ('?', '?'), ()), ('step', 'game.player_houses', ('?',), ())), 2: (('step', 'game.player_houses', ('?',), ()),)}),
     ('_silent_dagger_effect', 631, _kfmk__silent_dagger_effect, ('game', 'host_card', 'choice', 'targets'), (), (), {1: 636, 2: 641}, None, {1: 'game.choose_cards', 2: 'game.check_destroyed'}, {1: (('step', 'steps.deal_damage', ('?', '?', 4), ()), ('pause', 'game.check_destroyed', ('?',), ())), 2: ()}),

@@ -314,10 +314,13 @@ def _h_reap(ctx: Ctx):
     iid = ctx.data["iid"]
     sprite = ctx.board.sprite_for(iid)
 
+    gained = ctx.data.get("aember", 1)  # 0: captured by Ether Spider, or the reap became a steal
+
     def fx():
         ctx.board.particles.emit_sparks(sprite.x, sprite.y, n=8)
-        ctx.board.floaters.append(FloatingText(sprite.x, sprite.y - 24, "+1 Æmber", S.AEMBER))
-        ctx.board.assets.play("gain", 0.4)
+        if gained:
+            ctx.board.floaters.append(FloatingText(sprite.x, sprite.y - 24, "+1 Æmber", S.AEMBER))
+            ctx.board.assets.play("gain", 0.4)
 
     return Sequence(Call(fx), _pop(sprite))
 

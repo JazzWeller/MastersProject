@@ -1457,8 +1457,11 @@ class Game:
         if not redirects:
             return
         receiver = self.players[redirects[0].value]
-        receiver.aember += cost
-        self.log.add("gain", player=receiver.id, amount=cost, source="forge payment")
+        if not self.active_effects.insteads_for("aember_gain"):
+            receiver.aember += cost
+            self.log.add("gain", player=receiver.id, amount=cost, source="forge payment")
+        else:  # Ether Spider
+            steps.gain(self, receiver, cost)
 
     def _pay_and_forge_key(self, pid: int, cost: int, source=None):
         """Pays `cost` and forges a key, checking the 3-keys win condition.
@@ -1895,7 +1898,7 @@ class Game:
             if toll is not None:
                 amount, receiver_pid = toll
                 player.aember -= amount
-                self.players[receiver_pid].aember += amount
+                steps.gain(self, self.players[receiver_pid], amount, log=False)
                 self.log.add("pay", player=pid, amount=amount, card=card.name, iid=card.instance_id, to_player=receiver_pid)
 
         if card.type == CardType.CREATURE:
@@ -1918,7 +1921,7 @@ class Game:
             if cdef.register_passive:
                 cdef.register_passive(self, card)
             if card.aember_on_play:
-                player.aember += card.aember_on_play
+                steps.gain(self, player, card.aember_on_play, log=False)
             yield from self._fire_event("creature_entered_play", {"card": card})
             yield from self._play_resolution(card)
         elif card.type == CardType.ARTIFACT:
@@ -1931,7 +1934,7 @@ class Game:
             if cdef.register_passive:
                 cdef.register_passive(self, card)
             if card.aember_on_play:
-                player.aember += card.aember_on_play
+                steps.gain(self, player, card.aember_on_play, log=False)
             yield from self._play_resolution(card)
         elif card.type == CardType.UPGRADE:
             card.type_object.host = host
@@ -1949,11 +1952,11 @@ class Game:
             if cdef.on_play is not None:
                 yield from cdef.on_play(self, card)
             if card.aember_on_play:
-                player.aember += card.aember_on_play
+                steps.gain(self, player, card.aember_on_play, log=False)
             yield from self._run_play_trigger_check(card)
         else:  # Action
             if card.aember_on_play:
-                player.aember += card.aember_on_play
+                steps.gain(self, player, card.aember_on_play, log=False)
             yield from self._play_resolution(card)
             if not self._card_is_somewhere(card):
                 self.players[card.owner].discard.push(card)
@@ -2069,7 +2072,7 @@ class Game:
             return
         amount, receiver_pid = toll
         self.players[pid].aember -= amount
-        self.players[receiver_pid].aember += amount
+        steps.gain(self, self.players[receiver_pid], amount, log=False)
         self.log.add("pay", player=pid, amount=amount, card=card.name, iid=card.instance_id, to_player=receiver_pid)
 
     def _use_action(self, pid: int, card: Card):
@@ -2108,9 +2111,15 @@ class Game:
         player.used_this_turn[card.name] = player.used_this_turn.get(card.name, 0) + 1
         if player.get_reap_gain_becomes_steal(self):
             steps.steal(self, self.players[3 - pid], player, 1, source=card)
+            amount = 0
         else:
-            player.aember += 1
-        self.log.add("reap", player=pid, card=card.name, iid=card.instance_id)
+            amount = player.aember
+            steps.gain(self, player, 1, log=False)
+            amount = player.aember - amount  # 0 if Ether Spider captured it
+        if amount:
+            self.log.add("reap", player=pid, card=card.name, iid=card.instance_id)
+        else:  # the reap put nothing in the pool: a display shows no "+1"
+            self.log.add("reap", player=pid, card=card.name, iid=card.instance_id, aember=0)
         yield from self._fire_event("reap_resolved", {"card": card})
         cdef = card.card_def
         if cdef.on_reap is not None:

@@ -129,8 +129,9 @@ _ANIMATED = {
     "steal": ("frm", "to", "amount"), "shortfall": ("iid", "short"), "arise": ("iids",), "power_counter": ("iid", "amount"),
     "place_aember": ("iid", "amount"), "gain_chains": ("n",),
     **dict.fromkeys(("discard_from_hand", "discard", "discard_random", "archive", "return_to_hand", "shuffle_into_deck", "put_on_top",
-                     "put_on_bottom", "timetraveler_shuffle", "purge", "help_from_future_self", "put_into_play", "take_control", "reap",
+                     "put_on_bottom", "timetraveler_shuffle", "purge", "help_from_future_self", "put_into_play", "take_control",
                      "use_action", "use_omni", "destroyed", "duration_effect", "stun", "under_card"), _IID),
+    "reap": ("iid", "aember"),
 }
 _SIDES = ("player", "frm", "to")
 
