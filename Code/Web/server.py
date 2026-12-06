@@ -103,6 +103,8 @@ class Game:
         self.turn, self.over = 0, False
         self.log, self.decks, self.state = [], None, None
         self.proc, self.conn = server.take_process()
+        self.guide_step, self.guide_steps = 0, None  # the tutorial: furthest step shown, of how many
+        self.tutorial_id = server.store.start_tutorial(player["id"]) if self.guided else None
         self._task = asyncio.create_task(self._run())
 
     @property
@@ -122,6 +124,9 @@ class Game:
                     self.decks = msg[1]
                 elif msg[0] == "update":
                     self.state, self.turn = msg[1], msg[1]["turn"]
+                    guide = (self.state["decision"] or {}).get("guide")
+                    if guide:
+                        self.guide_step, self.guide_steps = max(self.guide_step, guide["step"]), guide["of"]
                     if self.my_move:
                         self.last_move = time.time()
                     first = len(self.log)
@@ -183,6 +188,7 @@ class Game:
         if self.guided:  # the tutorial isn't a game record; winning it (the script's end) finishes the tutorial
             if score == 1:
                 self.server.store.finish_tutorial(pid)
+            self.server.store.end_tutorial(self.tutorial_id, self.guide_step, self.guide_steps, self.turn, reason, score == 1)
         else:
             self.server.store.add_game(pid, self.spec.key, self.server.ratings[self.spec.key], score, rated, reason, self.turn,
                                        self.started, record, self.deal["seed"] if paired else None, paired and self.deal["swapped"], keys)

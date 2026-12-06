@@ -1,5 +1,6 @@
 """python -m unittest discover -s tests   (from Code/Web)"""
 
+import asyncio
 import hashlib
 import json
 import os
@@ -273,6 +274,35 @@ class Accounts(unittest.TestCase):
         s = Store(path)
         s.add_game(1, "heuristic", 0.0, 1.0, True, "3 keys", 20, 0, deal="d", swapped=False, keys=[3, 1])
         self.assertEqual([(r["pair"], r["swapped"]) for r in s.rated_results(1)], [(None, False), ("d", False)])
+
+    def test_tutorial_attempts_are_recorded(self):
+        p, _ = self.s.register("Cat", "beginner")
+        left = self.s.start_tutorial(p["id"])
+        self.s.end_tutorial(left, 4, 12, 3, "left", False)
+        self.s.start_tutorial(p["id"])  # the server stopped mid-way: no end
+        rows = self.s.tutorials(p["id"])
+        self.assertEqual([(r["step"], r["steps"], r["turns"], r["reason"], r["finished"]) for r in rows],
+                         [(4, 12, 3, "left", 0), (0, None, 0, None, 0)])
+        self.assertIsNone(rows[1]["ended"])
+
+    def test_the_server_tracks_the_furthest_tutorial_step(self):
+        import server
+        from unittest import mock
+        p, _ = self.s.register("Dee", "beginner")
+        fake = mock.MagicMock(store=self.s, games={})
+        g = object.__new__(server.Game)
+        g.server, g.player, g.rated, g.deal, g.guided = fake, p, False, {"swapped": False, "pair": False}, True
+        g.id, g.started, g.turn, g.over, g.log, g.state, g.proc, g.decks = "x", 0, 0, False, [], None, None, None
+        g.guide_step, g.guide_steps, g.tutorial_id = 0, None, self.s.start_tutorial(p["id"])
+        updates = [{"turn": t, "decision": {"guide": {"step": st, "of": 12}} if st else None, "log": [], "events": [],
+                    "board": None, "bot_thinking": False} for t, st in ((1, 1), (2, 3), (2, None), (3, 2))]
+        g.conn = mock.MagicMock()
+        g.conn.recv.side_effect = [("update", u) for u in updates] + [EOFError()]
+        fake.executor = None
+        asyncio.run(g._run())  # ends as if the process died
+        r = self.s.tutorials(p["id"])[0]
+        self.assertEqual((r["step"], r["steps"], r["turns"], r["reason"], r["finished"]), (3, 12, 3, "crash", 0))
+        self.assertFalse(self.s.player(p["id"])["tutorial_done"])
 
     def test_bad_names(self):
         for bad in ("", "ab", "x" * 21, "<b>hi</b>", "a\nb;--", "'; DROP", None, {"a": 1}):

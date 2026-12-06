@@ -81,6 +81,7 @@ Games already running are never stopped, so other programs can still push the PC
 | `webtools/margins.py` | deck-swapped bot games recording keys and Æmber (data/margins.jsonl) |
 | `webtools/fit_decks.py` | fits deck luck from both bot logs, writes `deck_model.json` |
 | `webtools/levels.py` | for the paper: each self-declared level's average Elo and the spread of players within it (multilevel model of the rated games) |
+| `webtools/players.py` | who signed up, how far each got in the tutorial (attempts recorded from 2026-12-05), games played |
 | `webtools/fakeplayer.py` | fake players, for testing a running site |
 
 Tests: `python -m unittest discover -s tests`

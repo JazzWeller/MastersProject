@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS games (
     id INTEGER PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id), bot TEXT NOT NULL, bot_elo REAL NOT NULL,
     score REAL, rated INTEGER NOT NULL, reason TEXT NOT NULL, turns INTEGER NOT NULL, started REAL NOT NULL,
     ended REAL NOT NULL, record BLOB);
+CREATE TABLE IF NOT EXISTS tutorials (
+    id INTEGER PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id), started REAL NOT NULL, ended REAL,
+    step INTEGER NOT NULL DEFAULT 0, steps INTEGER, turns INTEGER NOT NULL DEFAULT 0, reason TEXT, finished INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id));
 INSERT OR IGNORE INTO sessions SELECT token_hash, id FROM players WHERE token_hash != '';
 CREATE INDEX IF NOT EXISTS games_player ON games(player_id, ended);
@@ -108,6 +111,19 @@ class Store:
 
     def finish_tutorial(self, pid: int) -> None:
         self._write("UPDATE players SET tutorial_done=1 WHERE id=?", pid)
+
+    def start_tutorial(self, pid: int) -> int:
+        """A tutorial game began (added 2026-12-05; earlier ones left no trace but tutorial_done). Written at once, so a
+        start shows even if the server stops before it ends: `ended` is then empty."""
+        return self._write("INSERT INTO tutorials (player_id, started) VALUES (?,?)", pid, time.time())
+
+    def end_tutorial(self, tid: int, step: int, steps: Optional[int], turns: int, reason: str, finished: bool) -> None:
+        """`step`: the furthest of the guide's `steps` the player was shown (1-based; 0 = none yet)."""
+        self._write("UPDATE tutorials SET ended=?, step=?, steps=?, turns=?, reason=?, finished=? WHERE id=?",
+                    time.time(), step, steps, turns, reason, int(finished), tid)
+
+    def tutorials(self, player_id):
+        return self._all("SELECT * FROM tutorials WHERE player_id=? ORDER BY id", player_id)
 
     # -------------------------------------------------------------- games ----
     def add_game(self, player_id, bot, bot_elo, score, rated, reason, turns, started, record=None,
