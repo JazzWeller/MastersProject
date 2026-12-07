@@ -1,0 +1,318 @@
+{
+ "runs": [
+  {
+   "run": "real-v1",
+   "best": {
+    "checkpoint": "4fe536d3af8e77cbd4be050c4e770428af00ba791438ff6f2b31ab91190dbc3a",
+    "step": 9000,
+    "games": 35727,
+    "promotions": 2
+   },
+   "shards": 28,
+   "frames": 50008,
+   "scanned": 11648,
+   "games_by_best": 11200,
+   "dropped_per_shard": 16,
+   "seconds": 33.2,
+   "top": [
+    {
+     "file": "real-v1/21-1537.json",
+     "decisions": 56,
+     "turn": 17,
+     "seat": 1,
+     "turns": 29,
+     "reason": "3 keys",
+     "decks": [
+      "Aaronson the Impartially Steadfast",
+      "Aag, Jerezturn's Gatekeeper"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    },
+    {
+     "file": "real-v1/24-1700.json",
+     "decisions": 52,
+     "turn": 21,
+     "seat": 2,
+     "turns": 24,
+     "reason": "3 keys",
+     "decks": [
+      "Aardvark of Archimoor",
+      "\u201cAirspeed\u201d Eos, College Navigator"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    },
+    {
+     "file": "real-v1/19-1587.json",
+     "decisions": 45,
+     "turn": 24,
+     "seat": 1,
+     "turns": 32,
+     "reason": "3 keys",
+     "decks": [
+      "Aaronson the Quickly Garbage-Tier",
+      "A. Barbosa, Mago del Campo dei Primordi"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    },
+    {
+     "file": "real-v1/24-1453.json",
+     "decisions": 44,
+     "turn": 25,
+     "seat": 1,
+     "turns": 31,
+     "reason": "3 keys",
+     "decks": [
+      "Adrian F. il Grottesco",
+      "Aajh \"Question\" Genopixel"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    },
+    {
+     "file": "real-v1/11-1428.json",
+     "decisions": 43,
+     "turn": 32,
+     "seat": 1,
+     "turns": 33,
+     "reason": "3 keys",
+     "decks": [
+      "Abandoned \u201cAir Fair\u201d Evander",
+      "Abel, Ricercatrice Rossa"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    },
+    {
+     "file": "real-v1/23-1489.json",
+     "decisions": 43,
+     "turn": 23,
+     "seat": 2,
+     "turns": 34,
+     "reason": "3 keys",
+     "decks": [
+      "Aagerson the Theatrically Invisible",
+      "\u201cAirspeed\u201d Eos, College Navigator"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    },
+    {
+     "file": "real-v1/0-1742.json",
+     "decisions": 43,
+     "turn": 19,
+     "seat": 2,
+     "turns": 30,
+     "reason": "3 keys",
+     "decks": [
+      "Aaron \u201eDas mittellose Gesetz\u201c",
+      "Aktywny Blum"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    },
+    {
+     "file": "real-v1/25-1489.json",
+     "decisions": 43,
+     "turn": 11,
+     "seat": 2,
+     "turns": 27,
+     "reason": "3 keys",
+     "decks": [
+      "Alialf Hunter-Laurent, Diviner",
+      "Aaronson the Impartially Steadfast"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    },
+    {
+     "file": "real-v1/13-1522.json",
+     "decisions": 41,
+     "turn": 19,
+     "seat": 2,
+     "turns": 22,
+     "reason": "3 keys",
+     "decks": [
+      "Alfar, Esperto dell\u2019Alveare Zaffiro",
+      "Dactoleer, the Tailor of the Bazaar"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    },
+    {
+     "file": "real-v1/10-1762.json",
+     "decisions": 41,
+     "turn": 17,
+     "seat": 2,
+     "turns": 28,
+     "reason": "3 keys",
+     "decks": [
+      "A. A. Exodrive of the Unhinged Plant",
+      "Aktywny Blum"
+     ],
+     "replayable": true,
+     "rules_hash": "b350c6b946562100a853322fcdbc8ba6ee858bf5bf6821e8b33ca356a3827dee"
+    }
+   ]
+  },
+  {
+   "run": "m11-v1",
+   "best": {
+    "checkpoint": "8e89810e15560de032175e69b8ced5f5916966b396e8aa7392ff70675486bedb",
+    "step": 9000,
+    "games": 40224,
+    "promotions": 4
+   },
+   "shards": 28,
+   "frames": 50008,
+   "scanned": 9783,
+   "games_by_best": 9307,
+   "dropped_per_shard": 16,
+   "seconds": 25.6,
+   "top": [
+    {
+     "file": "m11-v1/15-1643.json",
+     "decisions": 73,
+     "turn": 15,
+     "seat": 1,
+     "turns": 27,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    },
+    {
+     "file": "m11-v1/8-1485.json",
+     "decisions": 63,
+     "turn": 19,
+     "seat": 1,
+     "turns": 25,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    },
+    {
+     "file": "m11-v1/11-1583.json",
+     "decisions": 61,
+     "turn": 17,
+     "seat": 1,
+     "turns": 20,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    },
+    {
+     "file": "m11-v1/1-1657.json",
+     "decisions": 47,
+     "turn": 18,
+     "seat": 1,
+     "turns": 25,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    },
+    {
+     "file": "m11-v1/25-1586.json",
+     "decisions": 47,
+     "turn": 15,
+     "seat": 1,
+     "turns": 17,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    },
+    {
+     "file": "m11-v1/5-1460.json",
+     "decisions": 41,
+     "turn": 23,
+     "seat": 1,
+     "turns": 27,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    },
+    {
+     "file": "m11-v1/24-1481.json",
+     "decisions": 41,
+     "turn": 16,
+     "seat": 1,
+     "turns": 23,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    },
+    {
+     "file": "m11-v1/5-1774.json",
+     "decisions": 37,
+     "turn": 18,
+     "seat": 1,
+     "turns": 20,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    },
+    {
+     "file": "m11-v1/0-1536.json",
+     "decisions": 37,
+     "turn": 15,
+     "seat": 2,
+     "turns": 21,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    },
+    {
+     "file": "m11-v1/8-1759.json",
+     "decisions": 37,
+     "turn": 14,
+     "seat": 1,
+     "turns": 21,
+     "reason": "3 keys",
+     "decks": [
+      "R1",
+      "R2"
+     ],
+     "replayable": true,
+     "rules_hash": "9e50ce21167b40c5791bcd1e61d4499eda18b78f89aa5641bd6aabf8139cfbd9"
+    }
+   ]
+  }
+ ]
+}

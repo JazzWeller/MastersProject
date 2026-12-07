@@ -581,6 +581,13 @@ METHODS["paper-stats"] = dict(
     desc="anywhere, no games: compute used, training curves, losses, hyperparameters, seed spread, bidding intervals and "
          "figures from results/ (results/paper)",
     local=True, steps=[[PY, "-m", "tools.paper_stats", "--results", "results", "--out", os.path.join("results", "paper")]])
+# A demo video of the strongest agent's longest turn (2026-12-05): the evaluation files keep only seeds and winners,
+# so the games come from self-play shards, which keep every game's choice record and config.
+METHODS["demo-turns"] = dict(
+    desc="login node: find the longest turns in games real-v1's and m11-v1's best networks played (self-play shards, "
+         "read from the end), copy those games into results/demo, then commit and push just that folder",
+    local=True, max_w=4,
+    steps=[[PY, "-m", "tools.find_long_turns", "--workers", "{w}", "--push"]])
 METHODS["smoke-selfplay-v2"] = dict(
     desc="the smoke run with network v2 (O10's A7 inputs): v2 actors, server, learner, gate; minutes (run smoke-sp-v2)",
     cpus=8, mem_gb=32, gpu=True, hours=2,
