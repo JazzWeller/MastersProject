@@ -27,7 +27,7 @@ log = logging.getLogger("keyforge")
 IDLE_LIMIT = 300.0  # seconds without a move before a game is given up
 AWAY_LIMIT = 120.0  # seconds with the page closed before a game is given up
 QUEUE_AWAY = 20.0  # seconds a queue place survives a dropped connection
-FREE_LEAVE_TURNS = 4  # leaving before this turn doesn't count
+LEAVE_LIMIT = 90.0  # seconds a leaver's game may take to play out the bot's next turn before it is given up unrated
 COOKIE = "kf_token"
 MAX_SOCKETS_PER_IP = int(os.environ.get("KEYFORGE_WEB_SOCKETS_PER_IP", 8))
 MAX_SOCKETS = 400
@@ -102,6 +102,7 @@ class Game:
         self.id = secrets.token_hex(6)
         self.started = self.last_move = time.time()
         self.turn, self.over = 0, False
+        self.leaving, self.left_at = None, 0.0  # why the player left, and when: the bot's next turn is being played out
         self.log, self.decks, self.state = [], None, None
         self.config, self.choices = None, []  # the replayable record so far, for a bug report
         self.proc, self.conn = server.take_process()
@@ -111,7 +112,7 @@ class Game:
 
     @property
     def my_move(self) -> bool:
-        return self.state is not None and self.state["decision"] is not None
+        return not self.leaving and self.state is not None and self.state["decision"] is not None
 
     async def _run(self):
         loop = asyncio.get_running_loop()
@@ -144,16 +145,17 @@ class Game:
                     self.server.monitor.game_report(self.id, msg[1]["cpu"], msg[1]["evals"], msg[1]["rss"])
                 elif msg[0] == "over":
                     r = msg[1]
+                    self.turn = r["turns"]
                     self.finish(r["score"], r["reason"], r["record"], r.get("keys"))
                     return
                 elif msg[0] == "crash":
                     log.error("game %s (%s) crashed:\n%s", self.id, self.spec.key, msg[1])
-                    self.finish(None, "crash")
+                    self.finish(None, self.leaving or "crash")
                     return
         except (EOFError, OSError):
             if not self.over:
                 log.error("game %s: its process died", self.id)
-                self.finish(None, "crash")
+                self.finish(None, self.leaving or "crash")
 
     def view(self, first_line: int = 0, events=()) -> dict:
         """`events`: what just happened, to animate; none for a page that's only catching up."""
@@ -177,9 +179,14 @@ class Game:
             pass
 
     def forfeit(self, reason: str):
-        """The player left, or went away: a loss once the game is under way, otherwise no result."""
-        counts = self.turn >= FREE_LEAVE_TURNS
-        self.finish(0.0 if counts else None, reason)
+        """The player left, or went away. That ends their turn; the game plays the bot's next turn, and only if the bot wins
+        in it is the game a loss. Otherwise it has no result. (The tutorial just stops.)"""
+        if self.over or self.leaving:
+            return
+        if self.guided:
+            return self.finish(None, reason)
+        self.leaving, self.left_at = reason, time.time()
+        self._send(("leave", reason))
 
     def report_bug(self):
         """The player pressed "Report a bug": the game stops with no result (never rated) and its state is kept."""
@@ -374,7 +381,10 @@ class Server:
             self.monitor.sample()
             now = time.time()
             for pid, g in list(self.games.items()):
-                if not self.sockets.get(pid) and now - max(self.last_socket.get(pid, 0), g.started) > AWAY_LIMIT:
+                if g.leaving:
+                    if now - g.left_at > LEAVE_LIMIT:
+                        g.finish(None, g.leaving)  # the bot's turn is taking too long: no result
+                elif not self.sockets.get(pid) and now - max(self.last_socket.get(pid, 0), g.started) > AWAY_LIMIT:
                     g.forfeit("left")
                 elif g.my_move and now - g.last_move > IDLE_LIMIT:
                     g.forfeit("idle")

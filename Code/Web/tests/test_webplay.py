@@ -295,6 +295,7 @@ class Accounts(unittest.TestCase):
         g.id, g.started, g.turn, g.over, g.log, g.state, g.proc, g.decks = "x", 0, 0, False, [], None, None, None
         g.guide_step, g.guide_steps, g.tutorial_id = 0, None, self.s.start_tutorial(p["id"])
         g.config, g.choices = None, []
+        g.leaving, g.left_at = None, 0.0
         updates = [{"turn": t, "decision": {"guide": {"step": st, "of": 12}} if st else None, "log": [], "events": [],
                     "board": None, "bot_thinking": False} for t, st in ((1, 1), (2, 3), (2, None), (3, 2))]
         g.conn = mock.MagicMock()
@@ -327,6 +328,7 @@ class Accounts(unittest.TestCase):
         g.deal = {"seed": "abc", "swapped": False, "pair": True}
         g.id, g.started, g.turn, g.over, g.log, g.state, g.proc, g.decks = "x", 0, 0, False, [], None, None, None
         g.config, g.choices, g.guide_step, g.guide_steps, g.tutorial_id = None, [], 0, None, None
+        g.leaving, g.left_at = None, 0.0
         g.conn = mock.MagicMock()
         g.conn.recv.side_effect = msgs + [EOFError()]
         fake.executor = None
@@ -364,6 +366,53 @@ class Accounts(unittest.TestCase):
         self.s.add_game(p["id"], "heuristic", 0.0, None, False, "left", 2, 0)
         self.assertEqual(self.s.rated_results(p["id"]), [{"bot": "heuristic", "bot_elo": 0.0, "score": 1.0, "pair": None, "swapped": False}])
         self.assertEqual(len(self.s.recent_games(p["id"])), 3)
+
+
+class Leaving(unittest.TestCase):
+    """A player who leaves has their turn ended; the bot plays its next turn; only a bot win in it counts."""
+
+    def at_players_turn(self, seed, turns):
+        """A game of two heuristic bots, stopped at player 1's first decision on or after `turns` turns."""
+        from webplay.game_proc import PLAYER
+        g, bots = new_game(seed), {1: HeuristicBot(seed=seed), 2: HeuristicBot(seed=seed + 1)}
+        while not g.is_over and not (g.pending_decision.player == PLAYER and g.turn_number >= turns):
+            d = g.pending_decision
+            g.submit(bots[d.player].decide(g.view_for(d.player), d))
+        self.assertFalse(g.is_over)
+        return g, lambda d: bots[2].decide(g.view_for(2), d)
+
+    def test_the_bots_next_turn_is_played_and_then_it_stops(self):
+        from webplay.game_proc import play_out_leave
+        g, bot = self.at_players_turn(3, 6)
+        start, keys = g.turn_number, g.players[1].keys
+        self.assertFalse(play_out_leave(g, bot))
+        self.assertFalse(g.is_over)
+        self.assertEqual(g.turn_number, start + 2)  # theirs ended with nothing done, the bot's was played, theirs is next
+        self.assertEqual(g.players[1].keys, keys)
+
+    def test_a_bot_that_forges_its_third_key_wins_and_it_counts(self):
+        from webplay.game_proc import BOT, play_out_leave
+        g, bot = self.at_players_turn(3, 6)
+        g.players[BOT].keys, g.players[BOT].aember = 2, 30  # it forges at the start of its next turn
+        self.assertTrue(play_out_leave(g, bot))
+        self.assertTrue(g.is_over)
+        self.assertEqual(g.result["winner"], BOT)
+
+    def test_leaving_when_the_player_would_win_anyway_is_not_a_loss(self):
+        from webplay.game_proc import BOT, PLAYER, play_out_leave
+        g, bot = self.at_players_turn(3, 6)
+        g.players[PLAYER].keys, g.players[BOT].keys = 2, 0
+        g.players[PLAYER].aember = 0
+        self.assertFalse(play_out_leave(g, bot))
+
+    def test_leaving_at_the_very_start_works(self):
+        from webplay.game_proc import PLAYER, play_out_leave
+        g = new_game(5)
+        bots = {1: HeuristicBot(seed=5), 2: HeuristicBot(seed=6)}
+        while g.pending_decision.player != PLAYER:  # if the bot goes first, its opening decisions
+            d = g.pending_decision
+            g.submit(bots[2].decide(g.view_for(2), d))
+        self.assertFalse(play_out_leave(g, lambda d: bots[2].decide(g.view_for(2), d)))
 
 
 class Load(unittest.TestCase):

@@ -49,7 +49,9 @@ Returning players sign in with their name alone, from any device. Anyone who typ
 - **Drift:** a player's strength may move about 5 Elo per game (was 15, which stopped the ± from ever getting below about
   140). Simulated against the real bots, the ± (95%) reached 100 after about 50 games (with the random-deck figures).
 - Ratings are recomputed from the stored games, so nothing is lost if the method changes.
-- From turn 4 on, leaving counts as a loss. So does not moving for 5 minutes, or closing the page for 2 minutes.
+- Leaving ends your turn (the game plays on without you doing anything), and the bot plays its next turn. Only if it wins in
+  that turn does the game count, as a loss; otherwise it isn't rated. The same goes for not moving for 5 minutes, or closing
+  the page for 2 minutes. (Until 2026-12-06, leaving from turn 4 on was always a loss.)
 
 ## How many can play at once
 

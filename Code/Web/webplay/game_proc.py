@@ -1,6 +1,6 @@
 """One game, in its own process, talking to the website over a pipe.
 
-In:  ("start", {...}) once, then ("pick", decision id, [option numbers]), ("quit",)
+In:  ("start", {...}) once, then ("pick", decision id, [option numbers]), ("leave", reason), ("quit",)
 Out: ("ready",), ("config", {...}), ("update", {...}), ("bad", text), ("report", {cpu, evals, rss}), ("over", {...}), ("crash", text)
 
 Every update is the player's own view only (webplay/boardview.py). A spare process is started ahead of time, so
@@ -16,6 +16,40 @@ import traceback
 
 PLAYER, BOT = 1, 2
 MAX_TURNS = 200  # as in the calibration
+
+
+def leaver_choice(d):
+    """What a player who has left does at a decision: end the turn if they can, else the first legal thing."""
+    from keyforge.actions import EndTurn
+    from keyforge.enums import DecisionKind
+
+    for opt in d.options:
+        if isinstance(opt, EndTurn):
+            return opt
+    if d.kind == DecisionKind.ORDER_EFFECTS:
+        return list(d.options)
+    if d.kind == DecisionKind.CHOOSE_CARDS:
+        return list(d.options[:d.min_n])
+    return d.options[0]
+
+
+def play_out_leave(game, bot_choose, max_steps: int = 20000) -> bool:
+    """The player left at a decision of theirs: their turn ends there, doing nothing more (they pick the first house if the
+    turn hadn't begun), the bot plays its next turn in full, and play stops when the player's turn would come again.
+    Anything the player is asked meanwhile gets `leaver_choice`. True if the bot won; False otherwise, including a game
+    that ran on without ending."""
+    start = game.turn_number
+    for _ in range(max_steps):
+        if game.is_over:
+            break
+        d = game.pending_decision
+        if d.player == BOT:
+            game.submit(bot_choose(d))
+        elif game.turn_number >= start + 2:  # past the bot's turn: their next turn is not counted
+            break
+        else:
+            game.submit(leaver_choice(d))
+    return game.is_over and game.result.get("winner") == BOT
 
 
 def run(conn) -> None:
@@ -119,6 +153,7 @@ def _run(conn) -> None:
         send("decks", {**boardview.decks(game, PLAYER), "credit": CREDIT,
                        "names": {"me": {"name": mine[0].name, "sas": mine[1]}, "opp": {"name": theirs[0].name, "sas": theirs[1]}}})
     update()
+    left = None  # why the player left ("left", "idle"), once they have
     while not game.is_over:
         d = game.pending_decision
         if d.player == BOT:
@@ -128,6 +163,10 @@ def _run(conn) -> None:
         msg = conn.recv()
         if msg[0] == "quit":
             return
+        if msg[0] == "leave":  # a loss only if the bot wins its next turn; nothing more is sent to the page
+            left = msg[1]
+            play_out_leave(game, lambda dec: bot.choose(game, BOT))
+            break
         _, did, picks = msg
         if did != len(game.choice_record):
             continue  # a late or repeated click: that decision is already answered
@@ -145,7 +184,11 @@ def _run(conn) -> None:
         update()
     from gui.history import encode_record
 
-    winner = game.result.get("winner")
-    send("over", {"score": 0.5 if winner is None else float(winner == PLAYER), "reason": game.result.get("reason", ""),
+    winner = game.result.get("winner") if game.is_over else None
+    if left:
+        score, reason = (0.0 if winner == BOT else None), left
+    else:
+        score, reason = 0.5 if winner is None else float(winner == PLAYER), game.result.get("reason", "")
+    send("over", {"score": score, "reason": reason,
                   "turns": game.turn_number, "keys": [game.players[PLAYER].keys, game.players[BOT].keys],
                   "record": None if guide else encode_record(game.config, game.choice_record)})

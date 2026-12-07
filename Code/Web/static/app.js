@@ -203,7 +203,7 @@ function gameOver(m) {
   if (m.reason === "bug" && m.bug) return bugReport(m);
   if (m.guided) return tutorialOver(m);
   const won = m.score === 1, title = m.score === null ? "No result" : won ? "You win!" : m.score === 0 ? "You lose" : "It's a draw";
-  const reason = { "3 keys": won ? "You forged 3 keys." : "Your opponent forged 3 keys.", left: "You left the game.", idle: "You didn't move for 5 minutes.", "turn limit": "The game reached 200 turns.", crash: "Something broke on our side. Sorry! This game doesn't count." }[m.reason] || "";
+  const reason = { "3 keys": won ? "You forged 3 keys." : "Your opponent forged 3 keys.", left: won || m.score === null ? "You left the game." : "You left the game, and your opponent won on its next turn.", idle: "You didn't move for 5 minutes." + (m.score === 0 ? " Your opponent won on its next turn." : ""), "turn limit": "The game reached 200 turns.", crash: "Something broke on our side. Sorry! This game doesn't count." }[m.reason] || "";
   const d = m.after.elo - m.before.elo, change = d === 0 ? "Your Elo stayed the same." : `Your Elo went ${d > 0 ? "up" : "down"} by ${Math.abs(d)}.`;
   const toLobby = () => { closeModal(); page = "lobby"; send({ type: "lobby" }); };
   const next = m.rematch_next ? el("p", {}, `Next comes the rematch: ${m.bot.name} again, with the decks swapped.`) : null;
@@ -291,9 +291,12 @@ function cardChoice(loose) {
 const render = () => Table.ui();
 function helpModal() { openModal(el("div", { class: "box" }, el("h2", {}, "How to play"), window.LESSONS.map((l) => el("details", {}, el("summary", {}, l.title), el("div", { html: l.html }))), btn("Close", closeModal))); }
 function leaveModal() {
-  const counts = game.rated && game.board.turn >= 4;
+  const text = game.guided ? "You can start it again from the main page." : game.rated
+    ? "Leaving ends your turn. If your opponent wins on its next turn, this counts as a loss; if not, it won't change your Elo."
+    : "This won't change your Elo.";
+  const leave = () => { closeModal(); send({ type: "leave" }); if (!game.guided) { game.decision = null; game.thinking = true; render(); } };
   openModal(el("div", { class: "box" }, el("h3", {}, game.guided ? "Leave the tutorial?" : "Leave this game?"),
-    el("p", {}, counts ? "This counts as a loss." : game.guided ? "You can start it again from the main page." : "This won't change your Elo."), el("div", { class: "row" }, btn("Leave", () => { closeModal(); send({ type: "leave" }); }, "danger"), btn("Keep playing", closeModal))));
+    el("p", {}, text), el("div", { class: "row" }, btn("Leave", leave, "danger"), btn("Keep playing", closeModal))));
 }
 
 function bugModal() {
