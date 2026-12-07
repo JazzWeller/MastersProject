@@ -8,12 +8,14 @@ they're recomputed from the games.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import secrets
 import sqlite3
 import threading
 import time
+import zlib
 from typing import List, Optional
 
 from . import paths
@@ -29,6 +31,10 @@ CREATE TABLE IF NOT EXISTS games (
 CREATE TABLE IF NOT EXISTS tutorials (
     id INTEGER PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id), started REAL NOT NULL, ended REAL,
     step INTEGER NOT NULL DEFAULT 0, steps INTEGER, turns INTEGER NOT NULL DEFAULT 0, reason TEXT, finished INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS bug_reports (
+    id INTEGER PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id), created REAL NOT NULL, mode TEXT NOT NULL,
+    bot TEXT NOT NULL, turn INTEGER NOT NULL, game_id INTEGER, tutorial_id INTEGER, record BLOB, state TEXT NOT NULL,
+    text TEXT, written REAL);
 CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id));
 INSERT OR IGNORE INTO sessions SELECT token_hash, id FROM players WHERE token_hash != '';
 CREATE INDEX IF NOT EXISTS games_player ON games(player_id, ended);
@@ -147,3 +153,23 @@ class Store:
 
     def rated_players(self):
         return self._all("SELECT * FROM players WHERE id IN (SELECT player_id FROM games WHERE rated=1)")
+
+    # -------------------------------------------------------- bug reports ----
+    def add_bug(self, player_id, mode, bot, turn, config, choices, state, game_id=None, tutorial_id=None) -> int:
+        """A game stopped with "Report a bug" (added 2026-12-06), stored before the player writes anything. `record` is
+        gui.history's format (zlib'd JSON of config and choices), so `decode_record` and `keyforge.replay` read it;
+        `state`: what the player's page showed (board, decision, log, decks), as JSON."""
+        record = None if config is None else zlib.compress(
+            json.dumps({"format": 1, "config": config, "choices": choices}, separators=(",", ":")).encode(), 9)
+        return self._write("INSERT INTO bug_reports (player_id, created, mode, bot, turn, game_id, tutorial_id, record, state) "
+                           "VALUES (?,?,?,?,?,?,?,?,?)", player_id, time.time(), mode, bot, turn, game_id, tutorial_id, record,
+                           json.dumps(state, separators=(",", ":")))
+
+    def write_bug(self, bug_id: int, player_id: int, text: str) -> bool:
+        """The player's description; only theirs, and only once."""
+        with self._lock, self._db:
+            return self._db.execute("UPDATE bug_reports SET text=?, written=? WHERE id=? AND player_id=? AND text IS NULL",
+                                    (text, time.time(), bug_id, player_id)).rowcount == 1
+
+    def bugs(self):
+        return self._all("SELECT b.*, p.name FROM bug_reports b JOIN players p ON p.id = b.player_id ORDER BY b.id")

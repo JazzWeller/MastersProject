@@ -200,6 +200,7 @@ async function pump() {
 
 function gameOver(m) {
   me = { ...me, rating: m.after };
+  if (m.reason === "bug" && m.bug) return bugReport(m);
   if (m.guided) return tutorialOver(m);
   const won = m.score === 1, title = m.score === null ? "No result" : won ? "You win!" : m.score === 0 ? "You lose" : "It's a draw";
   const reason = { "3 keys": won ? "You forged 3 keys." : "Your opponent forged 3 keys.", left: "You left the game.", idle: "You didn't move for 5 minutes.", "turn limit": "The game reached 200 turns.", crash: "Something broke on our side. Sorry! This game doesn't count." }[m.reason] || "";
@@ -293,6 +294,27 @@ function leaveModal() {
   const counts = game.rated && game.board.turn >= 4;
   openModal(el("div", { class: "box" }, el("h3", {}, game.guided ? "Leave the tutorial?" : "Leave this game?"),
     el("p", {}, counts ? "This counts as a loss." : game.guided ? "You can start it again from the main page." : "This won't change your Elo."), el("div", { class: "row" }, btn("Leave", () => { closeModal(); send({ type: "leave" }); }, "danger"), btn("Keep playing", closeModal))));
+}
+
+function bugModal() {
+  openModal(el("div", { class: "box" }, el("h3", {}, "Report a bug?"),
+    el("p", {}, "The game stops here and is saved exactly as it is now, so we can look at it. It won't count for your Elo" + (game.guided ? "." : ", win or lose.")),
+    el("p", {}, "Then you can tell us what went wrong."),
+    el("div", { class: "row" }, btn("Stop and report", () => { closeModal(); send({ type: "bug" }); }, "danger"), btn("Keep playing", closeModal))));
+}
+function bugReport(m) {
+  const text = el("textarea", { class: "wide", rows: 7, maxlength: 4000, placeholder: "What happened, and what did you expect instead? For example: which card, what you clicked, and what the rules say should happen.", "aria-label": "What went wrong" });
+  const err = el("div", { class: "err", role: "alert" });
+  const toLobby = () => { closeModal(); page = "lobby"; send({ type: "lobby" }); };
+  const sendIt = () => {
+    if (!text.value.trim()) { err.textContent = "Please write a few words about the problem."; return; }
+    send({ type: "bug_text", id: m.bug, text: text.value }); if (game) game.bugReport = null; toLobby();
+  };
+  openModal(el("div", { class: "box" }, el("h2", {}, "Report a bug"),
+    el("p", {}, "The game is saved as it was when you pressed the button. It doesn't count for your Elo."),
+    text, err,
+    el("div", { class: "row" }, btn("Send report", sendIt, "primary"), btn("Look at the board", () => { closeModal(); if (game) { game.bugReport = m; Table.ui(); } }), btn("Skip", toLobby))), false);
+  setTimeout(() => text.focus(), 50);
 }
 
 (async function start() {

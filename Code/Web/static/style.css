@@ -9,13 +9,13 @@ h1 { font-size:2.1rem; color:var(--gold); } h2 { font-size:1.35rem; } h3 { font-
 a { color:var(--amber); } p { margin:.4em 0 .8em; }
 button { font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:.55em 1em; cursor:pointer; }
 button:hover:not(:disabled) { border-color:var(--amber); }
-button:focus-visible, input:focus-visible { outline:3px solid var(--amber); outline-offset:2px; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid var(--amber); outline-offset:2px; }
 button.primary { background:var(--amber); color:#1b1204; border-color:var(--amber); font-weight:700; }
 button.danger { background:var(--red); border-color:var(--red); color:#fff; }
 button.link { background:none; border:none; color:var(--amber); padding:.3em; text-decoration:underline; }
 button:disabled { opacity:.45; cursor:default; }
-input { font:inherit; padding:.6em .8em; border-radius:9px; border:1px solid var(--line); background:#0b0812; color:var(--text); }
-input.wide { width:100%; }
+input, textarea { font:inherit; padding:.6em .8em; border-radius:9px; border:1px solid var(--line); background:#0b0812; color:var(--text); }
+input.wide, textarea.wide { width:100%; box-sizing:border-box; resize:vertical; }
 .hidden { display:none !important; }
 .page { max-width:860px; margin:0 auto; padding:28px 18px 60px; }
 .top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }

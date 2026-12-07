@@ -31,6 +31,7 @@ FREE_LEAVE_TURNS = 4  # leaving before this turn doesn't count
 COOKIE = "kf_token"
 MAX_SOCKETS_PER_IP = int(os.environ.get("KEYFORGE_WEB_SOCKETS_PER_IP", 8))
 MAX_SOCKETS = 400
+BUG_TEXT = 4000  # longest bug report kept, in characters
 MAX_TRIES = int(os.environ.get("KEYFORGE_WEB_TRIES", 10))  # sign-ups and sign-ins a minute per address
 
 
@@ -102,6 +103,7 @@ class Game:
         self.started = self.last_move = time.time()
         self.turn, self.over = 0, False
         self.log, self.decks, self.state = [], None, None
+        self.config, self.choices = None, []  # the replayable record so far, for a bug report
         self.proc, self.conn = server.take_process()
         self.guide_step, self.guide_steps = 0, None  # the tutorial: furthest step shown, of how many
         self.tutorial_id = server.store.start_tutorial(player["id"]) if self.guided else None
@@ -120,10 +122,13 @@ class Game:
                     self.conn.send(("start", {"bot": self.spec.key, "port": self.server.net.port,
                                               "authkey": self.server.net.authkey, "seed": self.deal["seed"],
                                               "swapped": self.deal["swapped"], "guided": self.guided}))
+                elif msg[0] == "config":
+                    self.config = msg[1]
                 elif msg[0] == "decks":
                     self.decks = msg[1]
                 elif msg[0] == "update":
                     self.state, self.turn = msg[1], msg[1]["turn"]
+                    self.choices += self.state.get("choices", ())
                     guide = (self.state["decision"] or {}).get("guide")
                     if guide:
                         self.guide_step, self.guide_steps = max(self.guide_step, guide["step"]), guide["of"]
@@ -176,6 +181,19 @@ class Game:
         counts = self.turn >= FREE_LEAVE_TURNS
         self.finish(0.0 if counts else None, reason)
 
+    def report_bug(self):
+        """The player pressed "Report a bug": the game stops with no result (never rated) and its state is kept."""
+        self.finish(None, "bug")
+
+    def _save_bug(self, game_row: Optional[int]) -> int:
+        mode = "guided" if self.guided else "rated" if self.rated else "practice"
+        state = {"board": self.state["board"] if self.state else None, "decision": self.state["decision"] if self.state else None,
+                 "log": self.log, "decks": self.decks, "deal": self.deal, "bot_thinking": bool(self.state and self.state["bot_thinking"])}
+        bug = self.server.store.add_bug(self.player["id"], mode, self.spec.key, self.turn, self.config, self.choices, state,
+                                        game_row, self.tutorial_id)
+        log.info("bug report %d: %s, %s game %s, turn %d", bug, self.player["name"], mode, self.id, self.turn)
+        return bug
+
     def finish(self, score, reason, record=None, keys=None):
         if self.over:
             return
@@ -184,19 +202,20 @@ class Game:
         self.server.games.pop(self.player["id"], None)
         pid, rated = self.player["id"], self.rated and score is not None
         before = self.server.rating(pid)
-        paired = rated and self.deal["pair"]  # an unrated game opens no pair (and a rematch left early stays owed)
+        paired, game_row = rated and self.deal["pair"], None  # an unrated game opens no pair (and a rematch left early stays owed)
         if self.guided:  # the tutorial isn't a game record; winning it (the script's end) finishes the tutorial
             if score == 1:
                 self.server.store.finish_tutorial(pid)
             self.server.store.end_tutorial(self.tutorial_id, self.guide_step, self.guide_steps, self.turn, reason, score == 1)
         else:
-            self.server.store.add_game(pid, self.spec.key, self.server.ratings[self.spec.key], score, rated, reason, self.turn,
+            game_row = self.server.store.add_game(pid, self.spec.key, self.server.ratings[self.spec.key], score, rated, reason, self.turn,
                                        self.started, record, self.deal["seed"] if paired else None, paired and self.deal["swapped"], keys)
+        bug = self._save_bug(game_row) if reason == "bug" else None
         self.server.forget_rating(pid)
         after = self.server.rating(pid)
         self.server.push(pid, {"type": "over", "score": score, "reason": reason, "rated": rated, "guided": self.guided, "turns": self.turn,
                                "bot": self.bot_card(), "before": before.summary(), "after": after.summary(),
-                               "rematch_next": bool(self.server.rematch(pid)),
+                               "rematch_next": bool(self.server.rematch(pid)), "bug": bug,
                                "board": self.state["board"] if self.state else None})
         self._send(("quit",))
         self.server.retire(self.proc)
@@ -492,7 +511,7 @@ async def socket(request):
     ip, pid = server.ip(request), player["id"]
     if server.ip_sockets.get(ip, 0) >= MAX_SOCKETS_PER_IP or sum(server.ip_sockets.values()) >= MAX_SOCKETS:
         raise web.HTTPTooManyRequests()
-    ws = web.WebSocketResponse(heartbeat=20, max_msg_size=4096)
+    ws = web.WebSocketResponse(heartbeat=20, max_msg_size=16384)
     await ws.prepare(request)
     server.ip_sockets[ip] = server.ip_sockets.get(ip, 0) + 1
     server.sockets.setdefault(pid, set()).add(ws)
@@ -532,6 +551,11 @@ async def socket(request):
                 game.pick(m.get("id"), m.get("picks"))
             elif kind == "leave" and game is not None:
                 game.forfeit("left")
+            elif kind == "bug" and game is not None:
+                game.report_bug()
+            elif kind == "bug_text" and type(m.get("id")) is int and isinstance(m.get("text"), str) and m["text"].strip():
+                saved = server.store.write_bug(m["id"], pid, m["text"].strip()[:BUG_TEXT])
+                server.push(pid, {"type": "notice", "text": "Thanks! Your report is saved." if saved else "That report was already sent."})
             elif kind == "lobby" and game is None:
                 fresh = server.store.player(pid)
                 await ws.send_json({"type": "lobby", "me": server.profile(fresh), **server.status(pid)})

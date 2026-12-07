@@ -1,7 +1,7 @@
 """One game, in its own process, talking to the website over a pipe.
 
 In:  ("start", {...}) once, then ("pick", decision id, [option numbers]), ("quit",)
-Out: ("ready",), ("update", {...}), ("bad", text), ("report", {cpu, evals, rss}), ("over", {...}), ("crash", text)
+Out: ("ready",), ("config", {...}), ("update", {...}), ("bad", text), ("report", {cpu, evals, rss}), ("over", {...}), ("crash", text)
 
 Every update is the player's own view only (webplay/boardview.py). A spare process is started ahead of time, so
 imports are done before anyone waits on them.
@@ -91,10 +91,15 @@ def _run(conn) -> None:
 
     threading.Thread(target=report_loop, daemon=True).start()
 
-    seen, shown = 0, set()  # log events already sent; ids the player could see after the last update
+    # The game's config and every choice, so the website holds a replayable record (gui.history's format) without
+    # asking: a bug report stores it even while the bot thinks, or after this process crashed.
+    from keyforge.replay import config_to_dict
+
+    send("config", config_to_dict(game.config))
+    seen, shown, choices = 0, set(), 0  # log events already sent; ids the player could see after the last update; choices sent
 
     def update():
-        nonlocal seen, shown
+        nonlocal seen, shown, choices
         lines, board = boardview.log_lines(game, PLAYER, seen), boardview.board(game, PLAYER)
         now = boardview.visible_ids(board)
         moves = boardview.events(game, PLAYER, seen, shown | now)
@@ -105,7 +110,8 @@ def _run(conn) -> None:
             decision["guide"] = guide.payload(d)
         send("update", {"board": board, "events": moves, "decision": decision, "log": lines,
                         "bot_thinking": not game.is_over and d is not None and d.player == BOT,
-                        "turn": game.turn_number})
+                        "turn": game.turn_number, "choices": game.choice_record[choices:]})
+        choices = len(game.choice_record)
 
     if guide is not None:  # the tutorial's decks are made up: no names, ratings or source to show
         send("decks", boardview.decks(game, PLAYER))

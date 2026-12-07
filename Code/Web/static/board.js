@@ -317,7 +317,7 @@ const Table = (() => {
     refs.coach = G.coach ? el("div", { class: "coach", style: box(G.coach), role: "status", "aria-live": "polite" }) : null;
     refs.speed = btn(speedName(), nextSpeed, "tiny", { title: "Press 1, 2 or 3 for half, normal or double speed" });
     refs.mute = btn(muted ? "Sound off" : "Sound on", toggleMute, "tiny", { title: "Press M" });
-    const menu = el("div", { class: "menu", style: box(G.menu) }, refs.speed, refs.mute, btn("Decks", decksModal, "tiny"), btn("Help", helpModal, "tiny"), G.tall ? btn("Log", logModal, "tiny") : null, (refs.leave = btn("Leave", leaveModal, "tiny")));
+    const menu = el("div", { class: "menu", style: box(G.menu) }, refs.speed, refs.mute, btn("Decks", decksModal, "tiny"), btn("Help", helpModal, "tiny"), G.tall ? btn("Log", logModal, "tiny") : null, (refs.bug = btn("Report bug", bugModal, "tiny")), (refs.leave = btn("Leave", leaveModal, "tiny")));
     const kids = [...lanes, ...["opp", "me"].flatMap((s) => [...PILES.map((k) => buildPile(s, k)), buildHud(s)]), refs.prompt, refs.bar, menu, refs.coach];
     refs.peek = null;
     if (!G.tall) {
@@ -664,6 +664,7 @@ const Table = (() => {
       if (n >= 0 && multi) { if (!m) t.lift.append((m = el("span", { class: "pick" }))); m.textContent = n + 1; } else if (m) m.remove();
     }
     refs.leave.classList.toggle("hidden", Boolean(b.over));
+    refs.bug.classList.toggle("hidden", Boolean(b.over));
     prompt(d); coach(d); writeLog();
   }
   // The tutorial's guide: the step's pages one at a time, then what to do. Its moves light up only on the last page.
@@ -696,7 +697,7 @@ const Table = (() => {
     if (!d) {
       const q = b.over ? "Game over" : busy ? "" : game.thinking ? "Your opponent is thinking" : "One moment";
       r.prompt.replaceChildren(left, el("span", { class: "q" + (b.over || busy ? "" : " dots") }, q));
-      if (b.over && !busy) r.bar.append(el("span", { class: "hint" }), btn("Main page", () => { page = "lobby"; send({ type: "lobby" }); }, "primary"));
+      if (b.over && !busy) r.bar.append(...[el("span", { class: "hint" }), game.bugReport ? btn("Write bug report", () => bugReport(game.bugReport)) : null, btn("Main page", () => { page = "lobby"; send({ type: "lobby" }); }, "primary")].filter(Boolean));
       else if (busy) r.bar.append(el("span", { class: "hint dim" }, G.tall ? "Tap the table to skip" : "Press Space to skip the animation"));
       return;
     }

@@ -31,6 +31,7 @@ Ctrl+C stops it. It needs Python 3.12 on Windows with `aiohttp`, `psutil` and `n
 2. **Tutorial:** a guided game against a scripted bot, with set cards (`webplay/guided.py`). A guide on the table explains each step, and only the move it asks for can be clicked. The player wins on turn 10 by forging a third key; that marks the tutorial done. Then an unrated practice game with hints. The short rules stay under Help in every game (`static/tutorial.js`).
 3. **Rated games:** in pairs. The site picks the opponent; the next rated game is a rematch against it with the two decks swapped. The player's Elo updates after each game.
 4. **Leaderboard:** every rated player, next to the bots.
+5. **Report bug:** a button in every game. It stops the game at once with no result (never rated; a rematch stays owed), saves the game as it stands (a replayable record, plus the board, choice, log and decks the player saw), and asks the player to describe the problem. Read them with `webtools/bugs.py`.
 
 Returning players sign in with their name alone, from any device. Anyone who types a name can play as that player.
 
@@ -81,6 +82,7 @@ Games already running are never stopped, so other programs can still push the PC
 | `webtools/margins.py` | deck-swapped bot games recording keys and Æmber (data/margins.jsonl) |
 | `webtools/fit_decks.py` | fits deck luck from both bot logs, writes `deck_model.json` |
 | `webtools/levels.py` | for the paper: each self-declared level's average Elo and the spread of players within it (multilevel model of the rated games) |
+| `webtools/bugs.py` | bug reports: list them, show one in full (`ID`), save its whole state (`--json`), or add the game to the desktop app's Past Games to step through it (`--desktop`) |
 | `webtools/players.py` | who signed up, how far each got in the tutorial (attempts recorded from 2026-12-05), games played |
 | `webtools/fakeplayer.py` | fake players, for testing a running site |
 

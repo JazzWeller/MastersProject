@@ -294,6 +294,7 @@ class Accounts(unittest.TestCase):
         g.server, g.player, g.rated, g.deal, g.guided = fake, p, False, {"swapped": False, "pair": False}, True
         g.id, g.started, g.turn, g.over, g.log, g.state, g.proc, g.decks = "x", 0, 0, False, [], None, None, None
         g.guide_step, g.guide_steps, g.tutorial_id = 0, None, self.s.start_tutorial(p["id"])
+        g.config, g.choices = None, []
         updates = [{"turn": t, "decision": {"guide": {"step": st, "of": 12}} if st else None, "log": [], "events": [],
                     "board": None, "bot_thinking": False} for t, st in ((1, 1), (2, 3), (2, None), (3, 2))]
         g.conn = mock.MagicMock()
@@ -303,6 +304,53 @@ class Accounts(unittest.TestCase):
         r = self.s.tutorials(p["id"])[0]
         self.assertEqual((r["step"], r["steps"], r["turns"], r["reason"], r["finished"]), (3, 12, 3, "crash", 0))
         self.assertFalse(self.s.player(p["id"])["tutorial_done"])
+
+    def test_a_bug_report_stops_the_game_unrated_and_keeps_a_replayable_record(self):
+        import server
+        import zlib
+        from unittest import mock
+        from keyforge.replay import config_from_dict, config_to_dict, replay
+        p, _ = self.s.register("Eve", "beginner")
+        g0, bots = new_game(7), {1: HeuristicBot(seed=7), 2: RandomBot(seed=7)}
+        msgs, sent = [("config", json.loads(json.dumps(config_to_dict(g0.config))))], 0
+        for _ in range(40):  # the updates game_proc sends: each carries the choices made since the last
+            g0.submit(bots[g0.pending_decision.player].decide(g0.view_for(g0.pending_decision.player), g0.pending_decision))
+            msgs.append(("update", {"turn": g0.turn_number, "decision": boardview.decision(g0, 1), "log": boardview.log_lines(g0, 1, 0)[-1:],
+                                    "events": [], "board": boardview.board(g0, 1), "bot_thinking": False,
+                                    "choices": json.loads(json.dumps(g0.choice_record[sent:]))}))
+            sent = len(g0.choice_record)
+        fake = mock.MagicMock(store=self.s, games={}, ratings={"heuristic": 0.0})
+        fake.rating.return_value.summary.return_value = {}
+        fake.rematch.return_value = None
+        g = object.__new__(server.Game)
+        g.server, g.player, g.spec, g.rated, g.guided = fake, p, BY_KEY["heuristic"], True, False
+        g.deal = {"seed": "abc", "swapped": False, "pair": True}
+        g.id, g.started, g.turn, g.over, g.log, g.state, g.proc, g.decks = "x", 0, 0, False, [], None, None, None
+        g.config, g.choices, g.guide_step, g.guide_steps, g.tutorial_id = None, [], 0, None, None
+        g.conn = mock.MagicMock()
+        g.conn.recv.side_effect = msgs + [EOFError()]
+        fake.executor = None
+        with mock.patch.object(server.Game, "finish", lambda *a, **k: None):
+            asyncio.run(g._run())  # takes in the updates, then the pipe closes
+        g.report_bug()
+        self.assertTrue(g.over)
+        self.assertEqual(self.s.rated_results(p["id"]), [])  # no Elo change, and no rematch owed
+        game_row = self.s.recent_games(p["id"])[0]
+        self.assertEqual((game_row["score"], game_row["rated"], game_row["reason"]), (None, 0, "bug"))
+        over = fake.push.call_args[0][1]
+        self.assertEqual((over["type"], over["reason"], over["rated"]), ("over", "bug", False))
+        bug = self.s.bugs()[0]
+        self.assertEqual((bug["id"], bug["mode"], bug["bot"], bug["name"], bug["turn"]), (over["bug"], "rated", "heuristic", "Eve", g0.turn_number))
+        rec = json.loads(zlib.decompress(bug["record"]))
+        again = replay(config_from_dict(rec["config"]), rec["choices"])
+        self.assertEqual(again.choice_record, g0.choice_record)
+        self.assertEqual(boardview.board(again, 1), json.loads(bug["state"])["board"])
+        # The description: only by its reporter, and once.
+        q, _ = self.s.register("Mal", "beginner")
+        self.assertFalse(self.s.write_bug(bug["id"], q["id"], "not mine"))
+        self.assertTrue(self.s.write_bug(bug["id"], p["id"], "Ember Imp let them play a fourth card"))
+        self.assertFalse(self.s.write_bug(bug["id"], p["id"], "again"))
+        self.assertEqual(self.s.bugs()[0]["text"], "Ember Imp let them play a fourth card")
 
     def test_bad_names(self):
         for bad in ("", "ab", "x" * 21, "<b>hi</b>", "a\nb;--", "'; DROP", None, {"a": 1}):
