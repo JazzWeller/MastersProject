@@ -23,6 +23,7 @@ import psutil
 RESOURCES = ("cpu", "gpu", "ram")
 TARGET = 60.0
 RAM_LIMIT = 60.0  # the whole PC's memory, other programs included
+MIN_SEATS = 5  # games that may always run, however busy the PC is (user decision 2026-12-08)
 WINDOW = 60.0  # seconds the PC's load is averaged over
 WARMUP = 60.0  # a new game is charged in full until it has had time to show in that average
 # Nonstop-thinking cost of one game, % of this PC: 18 such games used 55% processor and 9% graphics (2026-12-02).
@@ -175,9 +176,10 @@ class LoadMonitor:
         return out
 
     def room_for(self, spec) -> int:
-        """How many more games against this bot fit under the target."""
+        """How many more games against this bot fit under the target, and never fewer than fill MIN_SEATS."""
         p, c = self.projected(), self.cost(spec)
-        return max(0, int(min((self.limits[r] - p[r]) / max(getattr(c, r), 1e-3) for r in RESOURCES)))
+        fits = int(min((self.limits[r] - p[r]) / max(getattr(c, r), 1e-3) for r in RESOURCES))
+        return max(0, fits, MIN_SEATS - len(self.games))
 
     def status(self, spec) -> dict:
         return {"playing": len(self.games), "limit": len(self.games) + min(self.room_for(spec), 500),

@@ -62,6 +62,9 @@ out first: the PC sits near 55% before anyone plays, which leaves room for about
 Everyone else waits in line, first come first served. So the limit moves with the bots in play and with whatever else the
 PC is doing. A bot's cost starts at a cautious guess and moves to the measured average.
 
+Five games may always run, however busy the PC is (`MIN_SEATS` in `webplay/load.py`): with fewer than five playing, the
+next player starts at once even if other programs hold the PC above 60%. The 60% limits decide only the seats past five.
+
 Games already running are never stopped, so other programs can still push the PC past 60%.
 
 ## Files

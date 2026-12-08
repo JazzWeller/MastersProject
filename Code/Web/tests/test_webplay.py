@@ -12,7 +12,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from webplay import boardview, guided, paths  # noqa: E402,F401
 from webplay.dealing import SAS_GAP, deal  # noqa: E402
-from webplay.load import LoadMonitor  # noqa: E402
+from webplay.load import MIN_SEATS, LoadMonitor  # noqa: E402
 from webplay.rating import GRID, Rating, win_chance  # noqa: E402
 from webplay.roster import BY_KEY, ROSTER, load_ratings  # noqa: E402
 from webplay.store import AccountError, Store  # noqa: E402
@@ -445,14 +445,20 @@ class Load(unittest.TestCase):
         self.assertEqual(self.m.room_for(self.spec), 0)
 
     def test_other_programs_use_up_room(self):
-        self.settle(45)
-        self.assertTrue(3 <= self.admit_all() <= 5)
+        self.settle(40)
+        self.assertTrue(6 <= self.admit_all() <= 7)  # (60 - 40) / 3.1
 
     def test_any_resource_can_be_the_limit(self):
         self.settle(1, gpu=70)
-        self.assertEqual(self.admit_all(), 0)
+        self.assertEqual(self.admit_all(), MIN_SEATS)
         self.settle(1, gpu=5, ram=59.9)
-        self.assertEqual(self.admit_all(), 0)
+        self.assertEqual(self.admit_all(), 0)  # the five seats are already taken
+
+    def test_five_seats_however_busy_the_pc_is(self):
+        self.settle(95, gpu=95, ram=95)
+        self.assertEqual(self.admit_all(), MIN_SEATS)
+        self.m.game_ended(next(iter(self.m.games)))
+        self.assertEqual(self.m.room_for(self.spec), 1)
 
     def test_limit_rises_as_games_prove_cheaper(self):
         self.settle(1)
